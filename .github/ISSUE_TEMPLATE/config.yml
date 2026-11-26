@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📖 Setup & deployment help
+    url: https://github.com/DL508/k12-ai-literacy-games/blob/main/GitHub-Repo-Setup-Guide.md
+    about: New to GitHub? The step-by-step setup guide covers publishing and hosting the games.
+  - name: 🙌 How to contribute
+    url: https://github.com/DL508/k12-ai-literacy-games/blob/main/CONTRIBUTING.md
+    about: Read this short guide before opening a pull request.
