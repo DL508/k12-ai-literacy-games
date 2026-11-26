@@ -1,0 +1,28 @@
+name: "🌍 Translation offer"
+description: Offer to translate a game into another language (we'd love the help!).
+title: "[Translation]: "
+labels: ["translation", "help wanted"]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: "Spanish (Mexico), Mandarin, French…"
+    validations:
+      required: true
+  - type: checkboxes
+    id: which
+    attributes:
+      label: Which game(s) would you translate?
+      options:
+        - label: "🚀 AI Quest Academy (students)"
+        - label: "🏛️ The Socratic Staffroom (teachers)"
+        - label: "☕ The AI Talk (parents)"
+        - label: "The welcome menu & demo page"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Are you a native speaker? Translating for a specific school or region? Anything we should know?
+    validations:
+      required: false
