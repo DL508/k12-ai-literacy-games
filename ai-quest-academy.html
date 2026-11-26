@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Quest Academy — Learn AI Literacy!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#0F0B2E; --bg1:#1B1450; --panel:#241B63; --panel2:#2E2378;
+  --ink:#FFFFFF; --sub:#B9B3E8;
+  --cyan:#41E9FF; --yellow:#FFD23F; --pink:#FF5EA8; --lime:#7CF95C;
+  --coral:#FF6B5E; --purple:#8C6BFF;
+  --radius:22px;
+  --disp:'Baloo 2', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+  --body:'Nunito', 'Segoe UI', system-ui, sans-serif;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;min-height:100%;}
+body{
+  font-family:var(--body); color:var(--ink);
+  background:radial-gradient(1200px 800px at 80% -10%, #34246E 0%, var(--bg1) 40%, var(--bg0) 100%);
+  overflow-x:hidden;
+}
+button{font-family:var(--disp); cursor:pointer; border:none;}
+button:focus-visible, a:focus-visible, input:focus-visible{outline:4px solid var(--yellow); outline-offset:3px; border-radius:14px;}
+
+/* ---------- floating background shapes ---------- */
+#bg{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
+.blip{position:absolute; font-size:26px; opacity:.16; animation:driftUp linear infinite;}
+@keyframes driftUp{ from{transform:translateY(105vh) rotate(0deg);} to{transform:translateY(-12vh) rotate(360deg);} }
+
+#app{position:relative; z-index:1; max-width:900px; margin:0 auto; padding:12px 14px 60px;}
+
+/* ---------- HUD ---------- */
+#hud{display:none; align-items:center; gap:8px; flex-wrap:wrap;
+  background:rgba(20,14,58,.72); backdrop-filter:blur(6px);
+  border:2px solid var(--panel2); border-radius:18px; padding:8px 12px; margin-bottom:14px;
+  position:sticky; top:8px; z-index:5;}
+#hud.on{display:flex;}
+.hud-pill{display:flex; align-items:center; gap:6px; background:var(--panel);
+  border-radius:999px; padding:5px 12px; font-weight:800; font-size:14px;}
+.hud-pill .em{font-size:16px;}
+#xpwrap{flex:1; min-width:130px;}
+#xpbar{height:12px; background:#150F3F; border-radius:999px; overflow:hidden; border:2px solid var(--panel2);}
+#xpfill{height:100%; width:0%; border-radius:999px;
+  background:linear-gradient(90deg,var(--cyan),var(--lime)); transition:width .6s cubic-bezier(.2,.9,.3,1.3);}
+#lvl-label{font-size:11px; color:var(--sub); font-weight:800; margin-bottom:2px; letter-spacing:.4px;}
+.icon-btn{background:var(--panel); border-radius:14px; width:40px; height:40px; font-size:19px;
+  display:grid; place-items:center; transition:transform .12s;}
+.icon-btn:hover{transform:scale(1.1) rotate(-4deg);}
+#streak-pill{color:var(--yellow);}
+#streak-pill.hot{animation:flamePulse .5s ease infinite alternate;}
+@keyframes flamePulse{from{transform:scale(1);} to{transform:scale(1.12);}}
+
+/* ---------- screens ---------- */
+.screen{display:none; animation:screenIn .45s cubic-bezier(.2,.9,.3,1.2); padding-bottom:54px;}
+.screen.on{display:block;}
+@keyframes screenIn{from{opacity:0; transform:translateY(24px) scale(.98);} to{opacity:1; transform:none;}}
+
+/* ---------- credit footer ---------- */
+#credit{position:fixed;left:0;right:0;bottom:0;z-index:40;text-align:center;
+  padding:8px 12px;font-size:.74rem;font-weight:700;color:var(--sub);
+  background:rgba(15,11,46,.85);backdrop-filter:blur(8px);
+  border-top:1px solid rgba(65,233,255,.25);}
+#credit a{color:var(--cyan);font-weight:800;text-decoration:none;
+  border-bottom:1.5px dotted var(--cyan);transition:color .15s;}
+#credit a:hover{color:var(--yellow);border-bottom-color:var(--yellow);}
+@media print{#credit{display:none}}
+
+/* ---------- splash ---------- */
+#sc-splash{text-align:center; padding-top:4vh;}
+.logo-badge{display:inline-block; background:var(--panel); border:3px solid var(--purple);
+  border-radius:999px; padding:6px 18px; font-family:var(--disp); font-weight:800;
+  color:var(--cyan); letter-spacing:2px; font-size:13px; margin-bottom:10px;}
+h1.game-title{font-family:var(--disp); font-weight:800; font-size:clamp(40px,9vw,74px);
+  line-height:.95; margin:8px 0 4px;}
+h1.game-title .t1{color:var(--yellow); text-shadow:0 5px 0 #A6741B, 0 10px 24px rgba(0,0,0,.4); display:block;}
+h1.game-title .t2{color:var(--cyan); text-shadow:0 5px 0 #14738A, 0 10px 24px rgba(0,0,0,.4); display:block; font-size:.62em; letter-spacing:6px;}
+.tagline{color:var(--sub); font-weight:800; font-size:clamp(15px,2.6vw,19px); margin:10px auto 22px; max-width:520px;}
+.byte-stage{margin:6px auto 10px; width:min(240px,55vw); animation:byteBob 3.2s ease-in-out infinite;}
+@keyframes byteBob{0%,100%{transform:translateY(0);} 50%{transform:translateY(-14px);}}
+.name-row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:16px 0 20px;}
+#name-input{font-family:var(--disp); font-weight:700; font-size:18px; padding:13px 18px;
+  border-radius:16px; border:3px solid var(--purple); background:var(--panel); color:var(--ink);
+  width:min(280px,70vw); text-align:center;}
+#name-input::placeholder{color:#7F76C2;}
+.big-btn{font-size:clamp(20px,4vw,26px); font-weight:800; padding:16px 40px; border-radius:22px;
+  background:linear-gradient(180deg,var(--yellow),#FFB020); color:#3D2600;
+  box-shadow:0 7px 0 #A6741B, 0 14px 26px rgba(0,0,0,.35);
+  transition:transform .12s, box-shadow .12s;}
+.big-btn:hover{transform:translateY(-3px) scale(1.03);}
+.big-btn:active{transform:translateY(4px); box-shadow:0 2px 0 #A6741B;}
+.big-btn.cyan{background:linear-gradient(180deg,var(--cyan),#18B7DB); color:#03303C; box-shadow:0 7px 0 #14738A, 0 14px 26px rgba(0,0,0,.35);}
+.big-btn.cyan:active{box-shadow:0 2px 0 #14738A;}
+.ghost-btn{background:var(--panel); color:var(--sub); font-weight:800; font-size:15px;
+  padding:11px 20px; border-radius:16px; border:2px solid var(--panel2); transition:transform .12s;}
+.ghost-btn:hover{transform:scale(1.05); color:var(--ink);}
+
+/* ---------- band picker ---------- */
+.sec-head{font-family:var(--disp); font-weight:800; font-size:clamp(26px,5.4vw,38px); text-align:center; margin:14px 0 4px;}
+.sec-sub{text-align:center; color:var(--sub); font-weight:700; margin:0 0 22px;}
+.band-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px;}
+.band-card{background:var(--panel); border:3px solid var(--panel2); border-radius:var(--radius);
+  padding:22px 14px; text-align:center; color:var(--ink); transition:transform .15s, border-color .15s, box-shadow .15s;}
+.band-card:hover{transform:translateY(-6px) rotate(-1deg); border-color:var(--accent,var(--cyan));
+  box-shadow:0 14px 30px rgba(0,0,0,.35);}
+.band-card .bemoji{font-size:46px; display:block; margin-bottom:8px;}
+.band-card .bname{font-family:var(--disp); font-weight:800; font-size:20px; color:var(--accent,var(--cyan));}
+.band-card .bgrades{font-weight:800; font-size:13px; color:var(--sub); margin-top:3px;}
+
+/* ---------- mission map ---------- */
+.map-path{display:flex; flex-direction:column; gap:0; margin-top:8px;}
+.mission-node{display:flex; align-items:center; gap:16px; padding:8px 0;}
+.mission-node:nth-child(even){flex-direction:row-reverse; text-align:right;}
+.mnode-btn{flex-shrink:0; width:96px; height:96px; border-radius:28px; font-size:44px;
+  display:grid; place-items:center; position:relative;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:4px solid var(--mcolor,var(--cyan));
+  box-shadow:0 8px 0 rgba(0,0,0,.35); transition:transform .15s;}
+.mnode-btn:hover{transform:scale(1.08) rotate(-3deg);}
+.mnode-btn.locked{filter:grayscale(1) brightness(.55); border-color:#4A4380;}
+.mnode-btn.done::after{content:'✔'; position:absolute; top:-10px; right:-10px; background:var(--lime);
+  color:#0B3D0B; width:32px; height:32px; border-radius:50%; font-size:18px; display:grid; place-items:center;
+  font-family:var(--disp); font-weight:800; border:3px solid var(--bg0);}
+.mnode-btn.next{animation:nodePulse 1.4s ease infinite;}
+@keyframes nodePulse{0%,100%{box-shadow:0 8px 0 rgba(0,0,0,.35),0 0 0 0 rgba(255,210,63,.55);} 50%{box-shadow:0 8px 0 rgba(0,0,0,.35),0 0 0 16px rgba(255,210,63,0);}}
+.mnode-info{flex:1;}
+.mnode-info h3{font-family:var(--disp); font-weight:800; margin:0; font-size:clamp(18px,3.6vw,23px); color:var(--mcolor,var(--cyan));}
+.mnode-info p{margin:3px 0 5px; color:var(--sub); font-weight:700; font-size:14px;}
+.stars-row{font-size:19px; letter-spacing:2px;}
+.stars-row .off{opacity:.22;}
+.map-connector{width:6px; height:26px; margin-left:45px; border-radius:99px;
+  background:repeating-linear-gradient(180deg,var(--purple) 0 7px, transparent 7px 14px); opacity:.6;}
+.mission-node:nth-child(even) + .map-connector{margin-left:auto; margin-right:45px;}
+.hub-foot{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:24px;}
+
+/* ---------- game screen ---------- */
+.game-top{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+#g-title{font-family:var(--disp); font-weight:800; font-size:clamp(20px,4.4vw,28px); margin:0; color:var(--mcolor,var(--cyan));}
+#g-progress{display:flex; gap:6px;}
+.pdot{width:14px; height:14px; border-radius:50%; background:var(--panel2); border:2px solid #4A4380; transition:background .3s, transform .3s;}
+.pdot.hit{background:var(--lime); border-color:var(--lime); transform:scale(1.15);}
+.pdot.miss{background:var(--coral); border-color:var(--coral);}
+.pdot.now{border-color:var(--yellow); transform:scale(1.3);}
+#train-meter{display:none; margin:0 0 12px;}
+#train-meter.on{display:block;}
+#train-meter .tm-label{font-weight:800; font-size:13px; color:var(--sub); margin-bottom:4px;}
+#tm-bar{height:14px; border-radius:99px; background:#150F3F; border:2px solid var(--panel2); overflow:hidden;}
+#tm-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--pink),var(--yellow)); transition:width .5s;}
+.q-card{background:var(--panel); border:3px solid var(--panel2); border-radius:var(--radius);
+  padding:clamp(18px,4vw,30px); text-align:center; margin-bottom:16px; position:relative;
+  animation:cardPop .4s cubic-bezier(.2,.9,.3,1.4);}
+@keyframes cardPop{from{opacity:0; transform:scale(.9);} to{opacity:1; transform:scale(1);}}
+.q-phase{display:inline-block; font-family:var(--disp); font-weight:800; font-size:12px; letter-spacing:1.5px;
+  background:var(--panel2); color:var(--yellow); border-radius:999px; padding:4px 14px; margin-bottom:10px;}
+.q-text{font-family:var(--disp); font-weight:700; font-size:clamp(19px,3.8vw,26px); line-height:1.35;}
+.q-emoji{font-size:clamp(56px,13vw,90px); display:block; margin:6px 0 2px; animation:emojiWiggle 2.4s ease-in-out infinite;}
+@keyframes emojiWiggle{0%,100%{transform:rotate(-4deg);} 50%{transform:rotate(4deg);}}
+#choices{display:grid; gap:12px; grid-template-columns:1fr;}
+@media(min-width:560px){ #choices.two{grid-template-columns:1fr 1fr;} #choices.three{grid-template-columns:1fr 1fr 1fr;} }
+.choice-btn{font-size:clamp(17px,3.4vw,21px); font-weight:800; color:var(--ink);
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:3px solid var(--purple); border-radius:20px; padding:18px 14px; line-height:1.3;
+  box-shadow:0 6px 0 rgba(0,0,0,.35); transition:transform .12s, border-color .12s;}
+.choice-btn:hover:not(:disabled){transform:translateY(-3px); border-color:var(--cyan);}
+.choice-btn:disabled{cursor:default;}
+.choice-btn.right{background:linear-gradient(180deg,#2E7D32,#1B5E20); border-color:var(--lime); animation:rightPop .45s;}
+.choice-btn.wrong{background:linear-gradient(180deg,#8C2F28,#6B1F1A); border-color:var(--coral); animation:shakeX .45s;}
+.choice-btn.dim{opacity:.45;}
+@keyframes rightPop{0%{transform:scale(1);} 40%{transform:scale(1.07);} 100%{transform:scale(1);}}
+@keyframes shakeX{0%,100%{transform:translateX(0);} 20%{transform:translateX(-9px);} 40%{transform:translateX(9px);} 60%{transform:translateX(-6px);} 80%{transform:translateX(6px);}}
+#explain{display:none; margin-top:14px; background:var(--panel); border:3px dashed var(--purple);
+  border-radius:var(--radius); padding:16px 18px; animation:cardPop .35s;}
+#explain.on{display:flex; gap:12px; align-items:flex-start;}
+#explain .ex-byte{width:56px; flex-shrink:0;}
+#ex-praise{font-family:var(--disp); font-weight:800; font-size:18px; margin:0 0 4px;}
+#ex-praise.good{color:var(--lime);} #ex-praise.bad{color:var(--coral);}
+#ex-why{margin:0; font-weight:700; color:var(--sub); font-size:15px; line-height:1.45;}
+#next-btn{margin-top:14px; width:100%;}
+.pts-float{position:fixed; font-family:var(--disp); font-weight:800; font-size:26px; color:var(--yellow);
+  pointer-events:none; z-index:60; animation:ptsUp 1s ease forwards; text-shadow:0 3px 8px rgba(0,0,0,.5);}
+@keyframes ptsUp{from{opacity:1; transform:translateY(0) scale(1);} to{opacity:0; transform:translateY(-70px) scale(1.3);}}
+
+/* ---------- intro card ---------- */
+.intro-card{background:var(--panel); border:3px solid var(--mcolor,var(--cyan)); border-radius:var(--radius);
+  padding:clamp(20px,5vw,34px); text-align:center;}
+.intro-card .in-emoji{font-size:64px;}
+.intro-card h2{font-family:var(--disp); font-weight:800; font-size:clamp(24px,5vw,34px); margin:8px 0 6px; color:var(--mcolor,var(--cyan));}
+.intro-card .in-skill{display:inline-block; background:var(--panel2); border-radius:999px; padding:5px 16px;
+  font-family:var(--disp); font-weight:800; font-size:12px; letter-spacing:1.5px; color:var(--yellow); margin-bottom:12px;}
+.intro-card p{color:var(--sub); font-weight:700; font-size:clamp(15px,2.8vw,17px); line-height:1.55; max-width:560px; margin:0 auto 20px;}
+
+/* ---------- results ---------- */
+#sc-results{text-align:center;}
+.res-card{background:var(--panel); border:3px solid var(--panel2); border-radius:var(--radius); padding:clamp(22px,5vw,40px); margin-top:8px;}
+#res-stars{font-size:clamp(52px,12vw,76px); letter-spacing:8px; min-height:1.2em;}
+#res-stars span{display:inline-block; opacity:.18; transform:scale(.6);}
+#res-stars span.lit{opacity:1; animation:starPop .5s cubic-bezier(.2,.9,.3,1.6) forwards;}
+@keyframes starPop{from{transform:scale(.3) rotate(-30deg);} to{transform:scale(1) rotate(0);}}
+#res-head{font-family:var(--disp); font-weight:800; font-size:clamp(28px,6vw,42px); margin:6px 0 2px;}
+#res-sub{color:var(--sub); font-weight:800; margin:0 0 14px;}
+.res-stats{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:14px 0 6px;}
+.res-stat{background:var(--panel2); border-radius:16px; padding:10px 18px; font-weight:800;}
+.res-stat b{font-family:var(--disp); font-size:22px; color:var(--yellow); display:block;}
+#res-badges{margin:12px 0 4px; min-height:10px;}
+.badge-chip{display:inline-flex; align-items:center; gap:7px; background:linear-gradient(180deg,#4A3A9E,var(--panel2));
+  border:2px solid var(--yellow); border-radius:999px; padding:7px 16px; margin:4px; font-weight:800; font-size:14px; animation:cardPop .5s;}
+.res-actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px;}
+
+/* ---------- certificate ---------- */
+.cert-card{background:linear-gradient(160deg,#3A2B8F 0%, #241B63 55%, #1B1450 100%);
+  border:5px solid var(--yellow); border-radius:26px; padding:clamp(26px,6vw,50px); text-align:center; position:relative; overflow:hidden;}
+.cert-card::before{content:''; position:absolute; inset:10px; border:2px dashed rgba(255,210,63,.5); border-radius:18px; pointer-events:none;}
+.cert-title{font-family:var(--disp); font-weight:800; letter-spacing:4px; color:var(--yellow); font-size:clamp(20px,4.5vw,30px); margin:6px 0;}
+.cert-name{font-family:var(--disp); font-weight:800; font-size:clamp(34px,8vw,58px); color:var(--cyan); margin:8px 0;}
+.cert-body{color:var(--sub); font-weight:800; max-width:480px; margin:0 auto 12px; line-height:1.5;}
+.cert-meta{font-weight:800; color:var(--ink); font-size:14px;}
+
+/* ---------- toasts + modal ---------- */
+#toasts{position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:80; display:flex; flex-direction:column; gap:8px; align-items:center;}
+.toast{background:linear-gradient(180deg,#4A3A9E,var(--panel)); border:3px solid var(--yellow); color:var(--ink);
+  border-radius:18px; padding:12px 22px; font-family:var(--disp); font-weight:800; font-size:16px;
+  box-shadow:0 12px 30px rgba(0,0,0,.5); animation:toastIn .4s cubic-bezier(.2,.9,.3,1.4);}
+@keyframes toastIn{from{opacity:0; transform:translateY(30px) scale(.8);} to{opacity:1; transform:none;}}
+.toast.out{animation:toastOut .35s forwards;}
+@keyframes toastOut{to{opacity:0; transform:translateY(20px) scale(.9);}}
+.modal-wrap{position:fixed; inset:0; z-index:70; display:none; place-items:center; background:rgba(8,5,28,.75); backdrop-filter:blur(4px); padding:16px;}
+.modal-wrap.on{display:grid;}
+.modal{background:var(--panel); border:3px solid var(--purple); border-radius:24px; max-width:640px; width:100%;
+  max-height:84vh; overflow:auto; padding:24px; animation:cardPop .3s;}
+.modal h2{font-family:var(--disp); font-weight:800; margin:0 0 4px; color:var(--cyan);}
+.modal .m-sub{color:var(--sub); font-weight:700; margin:0 0 16px; font-size:14px;}
+.badge-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px;}
+.badge-cell{background:var(--panel2); border-radius:18px; padding:14px 8px; text-align:center; border:2px solid transparent;}
+.badge-cell.earned{border-color:var(--yellow); background:linear-gradient(180deg,#4A3A9E,var(--panel2));}
+.badge-cell .be{font-size:34px; display:block;}
+.badge-cell.locked .be{filter:grayscale(1); opacity:.35;}
+.badge-cell .bn{font-family:var(--disp); font-weight:800; font-size:13px; margin-top:5px;}
+.badge-cell .bd{font-size:11px; color:var(--sub); font-weight:700; margin-top:2px; line-height:1.3;}
+.modal-close{margin-top:18px; width:100%;}
+.info-list{ text-align:left; color:var(--sub); font-weight:700; font-size:14px; line-height:1.6;}
+.info-list b{color:var(--ink);}
+
+#confetti-canvas{position:fixed; inset:0; z-index:65; pointer-events:none;}
+footer.credit{margin-top:34px; text-align:center; color:#6F66B5; font-weight:700; font-size:12px;}
+footer.credit button{background:none; color:#8F86D6; text-decoration:underline; font-family:var(--body); font-weight:800; font-size:12px;}
+
+/* byte mascot svg bits */
+.byte-svg .eye{animation:blink 4.5s infinite;}
+@keyframes blink{0%,92%,100%{transform:scaleY(1);} 95%{transform:scaleY(.08);}}
+.byte-svg .antenna-ball{animation:antGlow 1.8s ease-in-out infinite alternate;}
+@keyframes antGlow{from{opacity:.7;} to{opacity:1; r:9;}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001s !important; animation-iteration-count:1 !important; transition-duration:.001s !important;}
+}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+<div id="app">
+
+  <!-- HUD -->
+  <header id="hud">
+    <div class="hud-pill" title="Score"><span class="em">⭐</span><span id="hud-score">0</span></div>
+    <div class="hud-pill" id="streak-pill" title="Streak"><span class="em">🔥</span><span id="hud-streak">0</span></div>
+    <div id="xpwrap">
+      <div id="lvl-label">LEVEL 1 · CADET</div>
+      <div id="xpbar"><div id="xpfill"></div></div>
+    </div>
+    <button class="icon-btn" id="badges-btn" title="My badges" aria-label="My badges">🏅</button>
+    <button class="icon-btn" id="sound-btn" title="Sound on/off" aria-label="Toggle sound">🔊</button>
+    <button class="icon-btn" id="home-btn" title="Mission map" aria-label="Back to mission map">🗺️</button>
+  </header>
+
+  <!-- SPLASH -->
+  <section class="screen on" id="sc-splash">
+    <span class="logo-badge">★ K-12 AI LITERACY ARCADE ★</span>
+    <h1 class="game-title"><span class="t1">AI QUEST</span><span class="t2">ACADEMY</span></h1>
+    <p class="tagline">Meet <b style="color:var(--cyan)">Byte</b> the robot! Train it, test it, outsmart it — and become an AI Champion. 🏆</p>
+    <div class="byte-stage" id="splash-byte"></div>
+    <div class="name-row">
+      <input id="name-input" maxlength="16" placeholder="Type your hero name!" aria-label="Your hero name">
+    </div>
+    <button class="big-btn" id="start-btn">▶ START ADVENTURE</button>
+  </section>
+
+  <!-- BAND PICKER -->
+  <section class="screen" id="sc-band">
+    <h2 class="sec-head">Pick your squad! 🚀</h2>
+    <p class="sec-sub">Choose your grade level — every squad gets its own challenges.</p>
+    <div class="band-grid" id="band-grid"></div>
+  </section>
+
+  <!-- MISSION HUB -->
+  <section class="screen" id="sc-hub">
+    <h2 class="sec-head" id="hub-hello">Mission Map</h2>
+    <p class="sec-sub" id="hub-sub">Complete a mission to unlock the next one. Earn stars ⭐ and badges 🏅 as you go!</p>
+    <div class="map-path" id="map-path"></div>
+    <div class="hub-foot">
+      <button class="ghost-btn" id="switch-band-btn">🔁 Switch grade level</button>
+      <button class="ghost-btn" id="cert-btn" style="display:none">🏆 View my certificate</button>
+    </div>
+  </section>
+
+  <!-- MISSION INTRO -->
+  <section class="screen" id="sc-intro">
+    <div class="intro-card" id="intro-card">
+      <span class="in-emoji" id="in-emoji">🤖</span>
+      <h2 id="in-title">Mission</h2>
+      <span class="in-skill" id="in-skill">SKILL</span>
+      <p id="in-blurb"></p>
+      <button class="big-btn cyan" id="in-play">▶ LET'S PLAY!</button>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="sc-game">
+    <div class="game-top">
+      <h2 id="g-title">Mission</h2>
+      <div id="g-progress" aria-label="Question progress"></div>
+    </div>
+    <div id="train-meter">
+      <div class="tm-label" id="tm-label">🧠 Byte's training power</div>
+      <div id="tm-bar"><div id="tm-fill"></div></div>
+    </div>
+    <div class="q-card" id="q-card">
+      <span class="q-phase" id="q-phase" style="display:none"></span>
+      <div class="q-text" id="q-text"></div>
+    </div>
+    <div id="choices" class="two"></div>
+    <div id="explain" role="status" aria-live="polite">
+      <div class="ex-byte" id="ex-byte"></div>
+      <div>
+        <p id="ex-praise" class="good">Nice!</p>
+        <p id="ex-why"></p>
+      </div>
+    </div>
+    <button class="big-btn cyan" id="next-btn" style="display:none">NEXT ➜</button>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="sc-results">
+    <div class="res-card">
+      <div id="res-stars" aria-label="Stars earned"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+      <h2 id="res-head">Mission Complete!</h2>
+      <p id="res-sub">Great job!</p>
+      <div style="width:110px;margin:0 auto" id="res-byte"></div>
+      <div class="res-stats">
+        <div class="res-stat"><b id="res-correct">0/0</b>correct</div>
+        <div class="res-stat"><b id="res-points">0</b>points</div>
+        <div class="res-stat"><b id="res-beststreak">0</b>best streak</div>
+      </div>
+      <div id="res-badges"></div>
+      <div class="res-actions">
+        <button class="ghost-btn" id="res-replay">🔁 Play again</button>
+        <button class="big-btn" id="res-map">🗺️ MISSION MAP</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CERTIFICATE -->
+  <section class="screen" id="sc-cert">
+    <div class="cert-card">
+      <div style="font-size:56px">🏆</div>
+      <div class="cert-title">CERTIFICATE OF AWESOMENESS</div>
+      <p class="cert-body" style="margin-bottom:0">This certifies that</p>
+      <div class="cert-name" id="cert-name">Explorer</div>
+      <p class="cert-body">has completed all <b>5 missions</b> of AI Quest Academy — mastering how AI learns, spotting AI in the wild, busting bias, guarding privacy, and beating the Brain Boss — and has earned the rank of</p>
+      <div class="cert-title" style="letter-spacing:2px">🤖 AI CHAMPION 🤖</div>
+      <p class="cert-meta" id="cert-meta"></p>
+    </div>
+    <div class="res-actions" style="margin-top:18px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="ghost-btn" id="cert-back">🗺️ Back to map</button>
+      <button class="big-btn cyan" id="cert-new">✨ NEW ADVENTURE</button>
+    </div>
+  </section>
+
+  <footer class="credit">
+    Built on real K-12 AI-literacy research · <button id="info-btn">for teachers &amp; parents</button>
+  </footer>
+</div>
+
+<!-- BADGES MODAL -->
+<div class="modal-wrap" id="badges-modal" role="dialog" aria-modal="true" aria-label="My badges">
+  <div class="modal">
+    <h2>🏅 My Badge Collection</h2>
+    <p class="m-sub">Collect them all to prove you're a true AI Champion!</p>
+    <div class="badge-grid" id="badge-grid"></div>
+    <button class="big-btn cyan modal-close" data-close="badges-modal">CLOSE</button>
+  </div>
+</div>
+
+<!-- INFO MODAL -->
+<div class="modal-wrap" id="info-modal" role="dialog" aria-modal="true" aria-label="For teachers and parents">
+  <div class="modal">
+    <h2>👩‍🏫 For teachers &amp; parents</h2>
+    <p class="m-sub">AI Quest Academy turns research-backed AI-literacy goals into play.</p>
+    <div class="info-list">
+      <p><b>🤖 Robot Trainer</b> — hands-on machine learning: kids act as data labelers and see that AI learns from examples (inspired by classify-and-train activities like Code.org's "AI for Oceans" and "How AI Makes Decisions").</p>
+      <p><b>👀 AI Spotter</b> — recognizing everyday AI and telling AI-generated content from real content, a core evaluation skill highlighted by Edutopia and the Digital Promise learner competencies.</p>
+      <p><b>⚖️ Bias Buster</b> — training data &amp; fairness: limited or skewed examples lead to unfair mistakes ("garbage in, garbage out").</p>
+      <p><b>🔒 Privacy Guardian</b> — safe data-sharing decisions with AI tools, from passwords to personal details.</p>
+      <p><b>👑 Brain Boss</b> — age-tiered vocabulary and concepts: algorithms, data, machine learning, generative AI, hallucinations, and more.</p>
+      <p>Four grade bands (K-2, 3-5, 6-8, 9-12) adapt every mission's content, and each answer comes with instant explanatory feedback — because feedback loops are how humans (and AIs!) learn best.</p>
+    </div>
+    <button class="big-btn cyan modal-close" data-close="info-modal">CLOSE</button>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<script>
+/* =====================================================
+   AI QUEST ACADEMY — game engine
+   ===================================================== */
+'use strict';
+const $ = (id) => document.getElementById(id);
+const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- SOUND (Web Audio, fully synthesized) ---------------- */
+const Sound = {
+  ctx: null, muted: false,
+  ensure(){
+    if(!this.ctx){ try{ this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ this.ctx = null; } }
+    if(this.ctx && this.ctx.state === 'suspended'){ this.ctx.resume().catch(()=>{}); }
+  },
+  tone(freq, dur, type, vol, when, slideTo){
+    if(this.muted) return;
+    this.ensure(); if(!this.ctx) return;
+    dur = dur || 0.15; type = type || 'sine'; vol = vol || 0.18; when = when || 0;
+    const t = this.ctx.currentTime + when;
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if(slideTo){ o.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t + dur); }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.ctx.destination);
+    o.start(t); o.stop(t + dur + 0.06);
+  },
+  click(){ this.tone(700, .06, 'triangle', .13); },
+  pop(){ this.tone(600, .07, 'sine', .14, 0, 1100); },
+  correct(){ [523,659,784].forEach((f,i)=>this.tone(f, .13, 'triangle', .18, i*0.085)); },
+  wrong(){ this.tone(220, .22, 'sawtooth', .1, 0, 150); this.tone(150, .3, 'sawtooth', .07, .07, 110); },
+  star(){ this.tone(1319, .12, 'sine', .18); this.tone(1760, .2, 'sine', .16, .11); },
+  badge(){ [784,988,1175,1568].forEach((f,i)=>this.tone(f, .14, 'square', .07, i*0.075)); },
+  fanfare(){ [523,523,659,784,659,784,1047].forEach((f,i)=>this.tone(f, .17, 'triangle', .18, i*0.115)); this.tone(1319,.5,'sine',.14,.85); },
+  whoosh(){ this.tone(300, .18, 'sine', .1, 0, 900); }
+};
+
+/* ---------------- CONFETTI ---------------- */
+const Confetti = {
+  canvas: null, ctx: null, parts: [], running: false,
+  colors: ['#41E9FF','#FFD23F','#FF5EA8','#7CF95C','#8C6BFF','#FF6B5E'],
+  init(){ this.canvas = $('confetti-canvas'); this.ctx = this.canvas.getContext('2d'); this.resize(); window.addEventListener('resize', ()=>this.resize()); },
+  resize(){ this.canvas.width = window.innerWidth; this.canvas.height = window.innerHeight; },
+  burst(x, y, n){
+    if(REDUCED) return;
+    n = n || 26;
+    for(let i=0;i<n;i++){
+      this.parts.push({
+        x:x, y:y,
+        vx:(Math.random()-0.5)*11, vy:-(Math.random()*9+4),
+        s:Math.random()*7+4, r:Math.random()*Math.PI,
+        vr:(Math.random()-0.5)*0.3,
+        c:this.colors[Math.floor(Math.random()*this.colors.length)],
+        life:70+Math.random()*40
+      });
+    }
+    if(!this.running){ this.running = true; requestAnimationFrame(()=>this.loop()); }
+  },
+  rain(n){ for(let i=0;i<(n||6);i++){ this.burst(Math.random()*window.innerWidth, Math.random()*window.innerHeight*0.4, 18); } },
+  loop(){
+    const c = this.ctx;
+    c.clearRect(0,0,this.canvas.width,this.canvas.height);
+    this.parts = this.parts.filter(p=>p.life>0);
+    for(const p of this.parts){
+      p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.r += p.vr; p.life--;
+      c.save(); c.translate(p.x,p.y); c.rotate(p.r);
+      c.globalAlpha = Math.min(1, p.life/30);
+      c.fillStyle = p.c; c.fillRect(-p.s/2, -p.s/2, p.s, p.s*0.7);
+      c.restore();
+    }
+    if(this.parts.length){ requestAnimationFrame(()=>this.loop()); }
+    else { this.running = false; c.clearRect(0,0,this.canvas.width,this.canvas.height); }
+  }
+};
+
+/* ---------------- BYTE MASCOT (SVG) ---------------- */
+function byteSVG(mood, size){
+  mood = mood || 'happy';
+  const mouths = {
+    happy:   '<path d="M40 66 Q50 76 60 66" stroke="#0F0B2E" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    excited: '<ellipse cx="50" cy="69" rx="10" ry="7" fill="#0F0B2E"/><ellipse cx="50" cy="66.5" rx="6" ry="3" fill="#FF5EA8"/>',
+    thinking:'<circle cx="50" cy="69" r="4.5" fill="#0F0B2E"/>',
+    oops:    '<path d="M40 71 Q50 62 60 71" stroke="#0F0B2E" stroke-width="4" fill="none" stroke-linecap="round"/>'
+  };
+  return '<svg class="byte-svg" viewBox="0 0 100 110" width="'+(size||'100%')+'" role="img" aria-label="Byte the robot">' +
+    '<line x1="50" y1="4" x2="50" y2="18" stroke="#8C6BFF" stroke-width="4"/>' +
+    '<circle class="antenna-ball" cx="50" cy="6" r="7" fill="#FFD23F"/>' +
+    '<rect x="14" y="18" width="72" height="62" rx="20" fill="#41E9FF"/>' +
+    '<rect x="20" y="24" width="60" height="50" rx="15" fill="#E9FBFF"/>' +
+    '<g class="eye" style="transform-origin:38px 48px"><circle cx="38" cy="48" r="7.5" fill="#0F0B2E"/><circle cx="40.5" cy="45.5" r="2.6" fill="#fff"/></g>' +
+    '<g class="eye" style="transform-origin:62px 48px; animation-delay:.15s"><circle cx="62" cy="48" r="7.5" fill="#0F0B2E"/><circle cx="64.5" cy="45.5" r="2.6" fill="#fff"/></g>' +
+    (mood==='oops' ? '<path d="M28 38 L46 42 M72 38 L54 42" stroke="#0F0B2E" stroke-width="3.4" stroke-linecap="round"/>' : '') +
+    mouths[mood] +
+    '<circle cx="24" cy="30" r="3" fill="#FF5EA8"/><circle cx="76" cy="30" r="3" fill="#7CF95C"/>' +
+    '<rect x="26" y="82" width="48" height="16" rx="8" fill="#8C6BFF"/>' +
+    '<rect x="8" y="94" width="26" height="10" rx="5" fill="#41E9FF"/>' +
+    '<rect x="66" y="94" width="26" height="10" rx="5" fill="#41E9FF"/>' +
+  '</svg>';
+}
+
+/* ---------------- GRADE BANDS ---------------- */
+const BANDS = [
+  { id:'k2',   emoji:'🐣', name:'Rookie Rangers',    grades:'Grades K-2',  color:'#FFD23F' },
+  { id:'g35',  emoji:'🚀', name:'Circuit Scouts',    grades:'Grades 3-5',  color:'#7CF95C' },
+  { id:'g68',  emoji:'🕵️', name:'Data Detectives',   grades:'Grades 6-8',  color:'#41E9FF' },
+  { id:'g912', emoji:'🧠', name:'Neural Navigators', grades:'Grades 9-12', color:'#FF5EA8' }
+];
+
+/* ---------------- PRAISE ---------------- */
+const PRAISE = ['Awesome! 🎉','You are ON FIRE! 🔥','Byte is impressed! 🤖','Genius move! 🧠','BOOM! Nailed it! 💥','Super smart! ⭐','High five! ✋','Whoa, amazing! 🚀','Big brain energy! ✨','Champion answer! 🏆'];
+const ENCOURAGE = ['Nice try! Every mistake helps your brain grow 💪','Sooo close! Here is the trick 👇','Even AI makes mistakes — keep going! 🤖','Good thinking — check this out 👀','No worries, you will crush the next one 🌟'];
+
+/* ---------------- MISSION CONTENT ---------------- */
+/* item: { q, e (big emoji, optional), c: [choices], a: correct index, why, test: bool } */
+const MISSIONS = [
+{
+  id:'trainer', title:'Robot Trainer', emoji:'🤖', color:'#7CF95C', skill:'MACHINE LEARNING', badge:'trainer', type:'trainer',
+  desc:'Teach Byte with examples!',
+  intro:{
+    k2:'Robots like Byte learn from EXAMPLES — just like you learn from practice! Tap the right bin for each picture to teach Byte. Then watch out for the TEST at the end!',
+    g35:'AI does not start out smart — it learns by studying lots of examples called training data. Sort each picture correctly to train Byte, then see if it can handle brand-new ones!',
+    g68:'Machine learning models learn patterns from labeled examples. You are the human data labeler — label each message correctly, because your labels decide how smart Byte gets!',
+    g912:'Before a model can classify anything, humans label training data. You are labeling movie reviews for a sentiment model — and messy labels make messy models. Label carefully!'
+  },
+  rounds:{
+    k2:[
+      {q:'Which bin does this go in?', e:'🐠', c:['🐙 Sea animal','🗑️ Trash'], a:0, why:'A fish is a sea animal! Every example you sort teaches Byte a little more.'},
+      {q:'Which bin does this go in?', e:'🥤', c:['🐙 Sea animal','🗑️ Trash'], a:1, why:'A plastic cup is trash — it does not belong in the ocean! Byte just learned that.'},
+      {q:'Which bin does this go in?', e:'🐬', c:['🐙 Sea animal','🗑️ Trash'], a:0, why:'Dolphins are sea animals! Byte is getting smarter with every example.'},
+      {q:'Which bin does this go in?', e:'👟', c:['🐙 Sea animal','🗑️ Trash'], a:1, why:'A shoe in the ocean is trash. Good sorting = good teaching!'},
+      {q:'Which bin does this go in?', e:'🦀', c:['🐙 Sea animal','🗑️ Trash'], a:0, why:'Crabs are sea animals! Byte is learning what animals look like from YOUR examples.'},
+      {q:'Which bin does this go in?', e:'🛍️', c:['🐙 Sea animal','🗑️ Trash'], a:1, why:'Plastic bags are trash. Byte now has lots of examples of both kinds!'},
+      {q:'Byte never saw a turtle before! What should Byte say?', e:'🐢', c:['🐙 Sea animal','🗑️ Trash'], a:0, test:true, why:'YES! Because you trained Byte with good examples, it can figure out NEW animals it never saw. That is machine learning!'},
+      {q:'One more test! What should Byte say?', e:'🍾', c:['🐙 Sea animal','🗑️ Trash'], a:1, test:true, why:'A bottle is trash! Byte learned the PATTERN from your examples — animals vs. trash. You are a robot trainer!'}
+    ],
+    g35:[
+      {q:'Train the weather-predicting AI! Sort this photo:', e:'🌞', c:['☀️ Sunny day','🌧️ Rainy day'], a:0, why:'Bright sun = sunny example. Weather AIs learn from thousands of photos and measurements like this.'},
+      {q:'Sort this photo for the weather AI:', e:'⛈️', c:['☀️ Sunny day','🌧️ Rainy day'], a:1, why:'Storm clouds and rain = rainy example. Every label you give becomes training data!'},
+      {q:'Sort this photo:', e:'🏖️', c:['☀️ Sunny day','🌧️ Rainy day'], a:0, why:'A sunny beach day! The AI is collecting clues about what "sunny" looks like.'},
+      {q:'Sort this photo:', e:'☔', c:['☀️ Sunny day','🌧️ Rainy day'], a:1, why:'Umbrellas up = rain! The AI is learning rainy-day patterns from you.'},
+      {q:'Sort this photo:', e:'😎', c:['☀️ Sunny day','🌧️ Rainy day'], a:0, why:'Sunglasses are a sunny-day clue. AIs learn from clues in data, just like detectives!'},
+      {q:'Sort this photo:', e:'🌂', c:['☀️ Sunny day','🌧️ Rainy day'], a:1, why:'Another rainy clue! Byte now has a balanced set of sunny AND rainy examples.'},
+      {q:'TEST: A brand-new photo appears! What should the AI predict?', e:'🌤️', c:['☀️ Sunny day','🌧️ Rainy day'], a:0, test:true, why:'Mostly sun! Because you gave good examples, the AI can make smart PREDICTIONS about new photos. Predictions are smart guesses based on data.'},
+      {q:'FINAL TEST: What should the AI predict?', e:'🌦️', c:['☀️ Sunny day','🌧️ Rainy day'], a:1, test:true, why:'Rain showers! You trained a prediction machine. Real weather AIs work the same way — with millions of examples.'}
+    ],
+    g68:[
+      {q:'Label this message to train the spam filter:<br>"CONGRATS!! You won a FREE phone — click fast!!!"', c:['🚫 Spam','✅ Not spam'], a:0, why:'Classic spam clues: too good to be true, lots of !!!, and pressure to act fast. Your label teaches the filter this pattern.'},
+      {q:'Label this message:<br>"Coach: practice moved to 4pm today."', c:['🚫 Spam','✅ Not spam'], a:1, why:'A normal, specific message from someone you know = not spam. Filters need examples of GOOD mail too!'},
+      {q:'Label this message:<br>"Verify ur password NOW or lose your account!!"', c:['🚫 Spam','✅ Not spam'], a:0, why:'Urgency + asking about passwords = phishing spam. Real companies do not ask for passwords like this.'},
+      {q:'Label this message:<br>"Mom: don\'t forget your dentist appointment 🦷"', c:['🚫 Spam','✅ Not spam'], a:1, why:'Personal and expected = not spam. Balanced training data makes a balanced filter.'},
+      {q:'Label this message:<br>"Get 10,000 free game coins — just enter your login!"', c:['🚫 Spam','✅ Not spam'], a:0, why:'"Free stuff, just give us your login" is a scam pattern. You just taught the filter to catch it.'},
+      {q:'Label this message:<br>"Library: your book is due Friday."', c:['🚫 Spam','✅ Not spam'], a:1, why:'Boring but real! If we only trained on spam, the filter would block everything.'},
+      {q:'🧪 TEST the filter you trained:<br>"You are our lucky visitor #1,000,000!!!"', c:['🚫 Spam','✅ Not spam'], a:0, test:true, why:'The filter spots the pattern it learned from YOUR labels: fake prizes + hype = spam. This is exactly how real spam filters are built.'},
+      {q:'🧪 FINAL TEST:<br>"Ms. Rivera: quiz on cells tomorrow."', c:['🚫 Spam','✅ Not spam'], a:1, test:true, why:'The filter lets real mail through because you gave it good examples of both classes. Congrats, data labeler!'}
+    ],
+    g912:[
+      {q:'Label this review for a sentiment model:<br>"A stunning finale that earns every tear."', c:['👍 Positive','👎 Negative'], a:0, why:'Clear positive sentiment. Sentiment models power everything from app-store analytics to brand monitoring — all built on human labels like yours.'},
+      {q:'Label this review:<br>"Two hours of my life I\'m never getting back."', c:['👍 Positive','👎 Negative'], a:1, why:'Sarcasm-adjacent but clearly negative. Note there is no word like "bad" — models must learn phrases, not just keywords.'},
+      {q:'Label this review:<br>"Sharp writing and a killer soundtrack."', c:['👍 Positive','👎 Negative'], a:0, why:'"Killer" is positive HERE. Context decides meaning — which is why word-by-word rules fail and learned models win.'},
+      {q:'Label this review:<br>"The trailer was better than the movie."', c:['👍 Positive','👎 Negative'], a:1, why:'An implied negative with zero negative words. Humans catch implication easily; models need many examples like this to learn it.'},
+      {q:'Label this review:<br>"Slow start, but it absolutely sticks the landing."', c:['👍 Positive','👎 Negative'], a:0, why:'Mixed sentiment resolving positive. Ambiguous labels like this are why labelers use guidelines — inconsistent labels create noisy models.'},
+      {q:'Label this review:<br>"Beautiful visuals can\'t save a hollow story."', c:['👍 Positive','👎 Negative'], a:1, why:'A compliment wrapped around a negative verdict. Your careful label helps the model weigh the overall judgment.'},
+      {q:'🧪 TEST your model:<br>"I laughed, I cried, I bought the poster."', c:['👍 Positive','👎 Negative'], a:0, test:true, why:'The model generalizes from patterns in your labels — enthusiasm and action signal positive, even with no rating words.'},
+      {q:'🧪 FINAL TEST:<br>"Save your money — stream something else."', c:['👍 Positive','👎 Negative'], a:1, test:true, why:'Advice-as-verdict = negative. You just experienced the full ML pipeline: label → train → test. Data quality IS model quality.'}
+    ]
+  }
+},
+{
+  id:'spotter', title:'AI Spotter', emoji:'👀', color:'#41E9FF', skill:'SPOT THE AI', badge:'spotter', type:'quiz',
+  desc:'Find AI hiding in the wild!',
+  intro:{
+    k2:'AI is hiding all around you — in speakers, tablets, and apps! Some things use AI and some do not. Can you spot which is which?',
+    g35:'Here is a secret: not everything electronic is AI! A calculator follows the exact same steps every time, but AI LEARNS patterns from data. Time to spot the difference!',
+    g68:'AI can now write text and make pictures and videos that look real. Detectives like you look for CLUES — weird hands, mismatched voices, made-up facts. Real or AI? You decide!',
+    g912:'Synthetic media is getting scarily good. Your job: weigh the evidence like an analyst — provenance, sources, artifacts, and verification — and call it authentic or AI red flag.'
+  },
+  rounds:{
+    k2:[
+      {q:'A speaker answers when you ask "What\'s the weather?"', e:'🔊', c:['🤖 Uses AI','🙅 No AI'], a:0, why:'Yes! It uses AI to understand your voice and find an answer. That is AI helping in daily life!'},
+      {q:'A wooden spoon in the kitchen.', e:'🥄', c:['🤖 Uses AI','🙅 No AI'], a:1, why:'Nope — no AI here! A spoon cannot listen, learn, or think. It is just a tool.'},
+      {q:'A tablet that unlocks when it SEES your face.', e:'📱', c:['🤖 Uses AI','🙅 No AI'], a:0, why:'That is AI! It learned what your face looks like so it can recognize you.'},
+      {q:'A box of crayons.', e:'🖍️', c:['🤖 Uses AI','🙅 No AI'], a:1, why:'No AI — crayons cannot learn anything. YOU are the smart one doing the drawing!'},
+      {q:'A video app that picks new cartoons just for you.', e:'📺', c:['🤖 Uses AI','🙅 No AI'], a:0, why:'AI! It notices what you watch and guesses what you might like next. Sneaky-smart!'},
+      {q:'A teddy bear with no batteries.', e:'🧸', c:['🤖 Uses AI','🙅 No AI'], a:1, why:'No AI — just fluff and love! AI needs computers, data, and power to work.'}
+    ],
+    g35:[
+      {q:'Autocorrect fixes your spelling as you type.', e:'⌨️', c:['🤖 Uses AI','🙅 No AI'], a:0, why:'AI! It learned from millions of words to predict what you meant to type.'},
+      {q:'A calculator adds 2 + 2.', e:'🧮', c:['🤖 Uses AI','🙅 No AI'], a:1, why:'Tricky! A calculator follows FIXED rules — the same steps every time. AI is different: it LEARNS patterns from data.'},
+      {q:'A maps app predicts a traffic jam ahead.', e:'🗺️', c:['🤖 Uses AI','🙅 No AI'], a:0, why:'AI! It studies data from thousands of drivers to predict where traffic will be. Prediction = AI superpower.'},
+      {q:'A flashlight turns on when you flip the switch.', e:'🔦', c:['🤖 Uses AI','🙅 No AI'], a:1, why:'No AI — switch on, light on. No learning, no data, no predictions.'},
+      {q:'A photo app groups all the pictures of your dog together.', e:'🐶', c:['🤖 Uses AI','🙅 No AI'], a:0, why:'AI! It learned to recognize your dog\'s face across hundreds of photos. That is computer vision.'},
+      {q:'A microwave timer counts down from 30 seconds.', e:'⏲️', c:['🤖 Uses AI','🙅 No AI'], a:1, why:'Just a timer following fixed rules. Remember the secret: AI learns, regular machines just follow orders.'}
+    ],
+    g68:[
+      {q:'A "photo" shows a hand holding a phone... with SIX fingers.', e:'🖐️', c:['🤳 Probably real','🤖 AI clues!'], a:1, why:'Classic AI giveaway! Image generators often mess up hands, fingers, teeth, and text. Zoom in on the details.'},
+      {q:'A news story names three scientists you can look up, with links to their university pages.', e:'📰', c:['🤳 Probably real','🤖 AI clues!'], a:0, why:'Checkable sources are a good sign — but great detectives still verify by actually looking them up!'},
+      {q:'A celebrity "photo" where the earring melts into their neck.', e:'💎', c:['🤳 Probably real','🤖 AI clues!'], a:1, why:'Melting jewelry, blurry edges, and warped backgrounds are AI artifacts. Real cameras do not melt earrings!'},
+      {q:'A video where the person\'s lips do not quite match the words.', e:'🎬', c:['🤳 Probably real','🤖 AI clues!'], a:1, why:'Mismatched lip-sync is a deepfake clue. Also watch for weird blinking and stiff head movement.'},
+      {q:'A homework essay confidently cites a book... that does not exist.', e:'📚', c:['🤳 Probably real','🤖 AI clues!'], a:1, why:'AI chatbots sometimes "hallucinate" — they invent facts and sources that SOUND real. Always check citations yourself!'},
+      {q:'A shaky phone video with messy background noise and someone sneezing.', e:'🤧', c:['🤳 Probably real','🤖 AI clues!'], a:0, why:'Imperfection often signals real footage — but stay sharp: "probably real" still means verify before you share!'}
+    ],
+    g912:[
+      {q:'An essay opens "In today\'s fast-paced world..." — flawless grammar, zero personal detail, zero sources.', e:'📝', c:['🧾 Likely authentic','🚩 AI red flag'], a:1, why:'Generic openers, uniform paragraphs, and no lived detail or citations are hallmarks of unedited AI text. Not proof — but a strong flag.'},
+      {q:'Reverse image search finds the photo in a 2016 news archive from a known outlet.', e:'🔎', c:['🧾 Likely authentic','🚩 AI red flag'], a:0, why:'Provenance! Finding the original in a dated, credible archive is one of the strongest authenticity signals. (It can still be used out of context, though.)'},
+      {q:'"Your mom" calls — voice slightly off — urgently asking you to buy gift cards.', e:'📞', c:['🧾 Likely authentic','🚩 AI red flag'], a:1, why:'Voice cloning + urgency + untraceable payment = scam playbook. Hang up and call back on a number you know. Set a family code word!'},
+      {q:'An article\'s citations link to real journals, and the DOIs resolve when you click them.', e:'🔗', c:['🧾 Likely authentic','🚩 AI red flag'], a:0, why:'Verifiable citations that actually resolve are a good authenticity signal — hallucinated sources typically 404 or do not exist.'},
+      {q:'A street photo where every sign is warped, unreadable gibberish.', e:'🪧', c:['🧾 Likely authentic','🚩 AI red flag'], a:1, why:'Text rendering is a classic weak spot of image generators — mangled signs, labels, and logos are red flags.'},
+      {q:'An image carries Content Credentials (C2PA) showing camera model and capture time.', e:'📷', c:['🧾 Likely authentic','🚩 AI red flag'], a:0, why:'Cryptographic provenance metadata is the emerging standard for proving origin. Still check the CONTEXT — real photos can tell false stories.'}
+    ]
+  }
+},
+{
+  id:'bias', title:'Bias Buster', emoji:'⚖️', color:'#FFD23F', skill:'FAIRNESS + DATA', badge:'bias', type:'quiz',
+  desc:'Fix wonky training data!',
+  intro:{
+    k2:'Byte only knows what we SHOW it! If we teach Byte with boring, same-y examples, it gets confused by new things. Help Byte learn fairly!',
+    g35:'"Garbage in, garbage out!" If an AI\'s training examples are limited or lopsided, its answers will be too. Time to bust some biased data!',
+    g68:'AI bias usually is not evil robots — it is skewed training data. If the examples leave people out, the AI fails those people. Find the bias, fix the data!',
+    g912:'Models inherit the patterns — and the prejudices — of their training data. Spot how skew, proxies, and feedback loops create unfair outcomes, and how auditors fight back.'
+  },
+  rounds:{
+    k2:[
+      {q:'Byte only ever saw red apples 🍎🍎🍎. Now it sees a GREEN apple!', e:'🍏', c:['Byte gets confused 😵','Byte knows it right away 😎'], a:0, why:'Byte only knows what it was shown! With only red examples, green is a mystery. AI needs variety to learn well.'},
+      {q:'How do we help Byte learn ALL kinds of apples?', e:'🍎🍏', c:['Show it LOTS of kinds!','Hide the green ones'], a:0, why:'More kinds of examples = smarter, fairer Byte. Variety is the secret ingredient!'},
+      {q:'Byte learned "dog" from only BIG dogs 🐕. Then it meets a tiny puppy!', e:'🐶', c:['Byte might miss the puppy!','Byte is always right'], a:0, why:'Yep — Byte might not realize the tiny puppy is a dog too. AI makes mistakes when its examples are too same-y.'},
+      {q:'Byte learned faces only in BRIGHT sunshine ☀️. What happens in a dark room?', e:'🌙', c:['It might not see you!','It works perfectly'], a:0, why:'If Byte never practiced in the dark, it struggles in the dark. AI is only as good as its practice!'},
+      {q:'Who teaches AI with examples?', e:'🙋', c:['People like us!','Nobody — it is magic ✨'], a:0, why:'People choose the examples AI learns from. That is why WE are responsible for teaching it fairly!'},
+      {q:'Byte made a mistake. What should we do?', e:'💪', c:['Give it better examples!','Give up forever 😞'], a:0, why:'Mistakes show us what is missing. Better, fairer examples make Byte better. Never give up!'}
+    ],
+    g35:[
+      {q:'A fruit-sorting robot was trained ONLY on daytime photos. What happens at night?', e:'🌃', c:['It mixes fruit up!','It works exactly the same'], a:0, why:'The robot never learned what fruit looks like in the dark. Missing examples = mistakes. This is how bias sneaks in!'},
+      {q:'What is the BEST fix for a confused AI?', e:'🛠️', c:['Add more VARIETY to its examples','Delete all the data'], a:0, why:'Diverse training data — day, night, big, small, all colors — helps AI work fairly for every situation.'},
+      {q:'A voice helper trained only on grown-up voices. When kids talk to it...', e:'🎤', c:['It misunderstands more often','It hears kids perfectly'], a:0, why:'True story! Voice AIs trained mostly on adults really do struggle with kids\' voices. Whoever is missing from the data gets worse results.'},
+      {q:'"Garbage in, garbage out" means...', e:'🗑️', c:['Bad examples teach bad answers','Robots love eating trash'], a:0, why:'If the training data is messy, unfair, or wrong, the AI\'s answers will be too. Data quality matters!'},
+      {q:'An AI judging a drawing contest only ever saw CAT drawings before. Whose art might it unfairly score low?', e:'🦖', c:['The dinosaur artists!','The cat artists'], a:0, why:'The AI thinks "good art = looks like the cats I know." Dino artists lose unfairly. Narrow data = narrow judging!'},
+      {q:'Which is the FAIREST training set for a "shoe detector"?', e:'👟', c:['Sneakers, boots, sandals, slippers','100 photos of one sneaker'], a:0, why:'Variety wins! A detector trained on every kind of shoe works for everyone\'s shoes.'}
+    ],
+    g68:[
+      {q:'A face-unlock system was trained mostly on ONE skin tone. It will...', e:'📱', c:['Work worse for other skin tones','Work equally well for everyone'], a:0, why:'Real research found exactly this: face systems performed worse on groups underrepresented in training data. Representation in data = fairness in results.'},
+      {q:'A resume-sorting AI is trained on a company\'s past hires (mostly one group). It will likely...', e:'📄', c:['Repeat the old pattern','Automatically become fair'], a:0, why:'The AI learns "successful hire = looks like past hires" — copying old bias into new decisions. This happened at real companies!'},
+      {q:'Where does AI bias usually come from?', e:'🧩', c:['The data humans collect and choose','The computer\'s bad mood'], a:0, why:'Bias flows from human choices: what data to collect, who is in it, who is missing, and how it is labeled.'},
+      {q:'A music app keeps recommending the SAME genre over and over. Why?', e:'🎧', c:['It learned from your clicks — a feedback loop','It secretly hates variety'], a:0, why:'You click pop → it shows more pop → you click more pop. That loop narrows what you see. Breaking out takes deliberate exploring!'},
+      {q:'Best FIRST step to fix a biased model?', e:'🔬', c:['Test it on diverse examples and rebalance the data','Make the logo bigger'], a:0, why:'Measure the failure, then fix the data. You cannot fix bias you have not measured!'},
+      {q:'Who is responsible for making AI fair?', e:'🤝', c:['The people who build, train, and test it','No one — it is just math'], a:0, why:'"Just math" is a myth — every dataset and design choice is a human choice. Responsibility stays with people. Maybe future-you!'}
+    ],
+    g912:[
+      {q:'A medical AI trained only on patient data from one country may...', e:'🏥', c:['Misdiagnose patients elsewhere','Generalize perfectly worldwide'], a:0, why:'Populations differ in genetics, environment, and healthcare records. Models can fail badly outside their training distribution — a serious real-world equity issue.'},
+      {q:'"Historical bias" in training data means...', e:'📜', c:['Past discrimination can be learned and repeated','Data automatically corrects history'], a:0, why:'If the past was unfair, data ABOUT the past encodes that unfairness — and a model optimizing to match the data reproduces it at scale.'},
+      {q:'A loan model does not use race, but uses ZIP code. The risk?', e:'📍', c:['ZIP can act as a proxy for race and income','ZIP codes are always neutral'], a:0, why:'Proxy variables smuggle protected attributes in the back door. Removing a sensitive column is not the same as removing bias.'},
+      {q:'"Auditing" an AI system means...', e:'🧾', c:['Systematically testing outputs for errors and unfairness across groups','Reading its code once'], a:0, why:'Audits compare performance across demographics and edge cases. Landmark audits of face-analysis systems sparked industry-wide fixes.'},
+      {q:'Recommender feedback loops tend to...', e:'🔁', c:['Narrow what you see over time','Guarantee balanced viewpoints'], a:0, why:'Engagement-optimizing systems amplify what you already click, which can create filter bubbles. Awareness is the first defense.'},
+      {q:'Which combination improves fairness MOST?', e:'🌍', c:['Diverse data + diverse testers + transparency','Higher screen resolution'], a:0, why:'Fairness is socio-technical: representative data, teams who spot different blind spots, and transparency so outsiders can verify claims.'}
+    ]
+  }
+},
+{
+  id:'privacy', title:'Privacy Guardian', emoji:'🔒', color:'#FF5EA8', skill:'DATA PRIVACY', badge:'privacy', type:'quiz',
+  desc:'Keep your info safe!',
+  intro:{
+    k2:'A fun chatbot wants to talk! Some questions are safe to answer, but private stuff — like where you live — stays SECRET. Ready to guard your info?',
+    g35:'Chatbots and apps remember what you tell them. Favorite pizza topping? Fine! Passwords and addresses? NEVER. Grab your shield, Guardian!',
+    g68:'AI tools collect data — sometimes more than you think. Decide what is safe to share, and remember: a chatbot is not a locked diary. Guard up!',
+    g912:'Everything you type into an AI tool may be stored, reviewed, or used for training. Think like a security analyst: what is safe input, and what is a data leak?'
+  },
+  rounds:{
+    k2:[
+      {q:'The chatbot asks: "What is your favorite color?"', e:'🌈', c:['✅ OK to share','🔒 Keep private'], a:0, why:'Favorite colors are safe and fun to share — they do not tell anyone who you are or where you live!'},
+      {q:'The chatbot asks: "What is your home address?"', e:'🏠', c:['✅ OK to share','🔒 Keep private'], a:1, why:'NEVER share your address online! That is private info. If anything asks, tell a trusted grown-up.'},
+      {q:'The chatbot asks: "What is your favorite animal?"', e:'🦁', c:['✅ OK to share','🔒 Keep private'], a:0, why:'Safe! Favorite animals, foods, and games are fine to chat about.'},
+      {q:'The chatbot asks: "What is your full name AND your school\'s name?"', e:'🏫', c:['✅ OK to share','🔒 Keep private'], a:1, why:'Your full name plus your school could help a stranger find you. Keep that combo locked up! 🔒'},
+      {q:'The chatbot asks: "Do you like pizza or tacos more?"', e:'🍕', c:['✅ OK to share','🔒 Keep private'], a:0, why:'Totally safe! (Correct answer is obviously both. 😄)'},
+      {q:'The chatbot asks: "Can you tell me your mom\'s phone number?"', e:'📞', c:['✅ OK to share','🔒 Keep private'], a:1, why:'Phone numbers are private! No app or robot needs them from you. When in doubt — ask a grown-up first!'}
+    ],
+    g35:[
+      {q:'"What is your favorite video game?"', e:'🎮', c:['✅ OK to share','🔒 Keep private'], a:0, why:'Safe! Opinions and favorites do not identify you.'},
+      {q:'"What is your password? I can keep your account extra safe!"', e:'🔑', c:['✅ OK to share','🔒 Keep private'], a:1, why:'NEVER, ever share passwords — not with bots, not with friends. Real apps and real helpers never ask for them.'},
+      {q:'"Which do you like more — cats or dogs?"', e:'🐱', c:['✅ OK to share','🔒 Keep private'], a:0, why:'Safe and fun! (The internet has been debating this one forever.)'},
+      {q:'"Send a photo of your street so I can help you better!"', e:'📸', c:['✅ OK to share','🔒 Keep private'], a:1, why:'Photos of your street, house, or school can reveal exactly where you are. Keep location stuff private!'},
+      {q:'"What is your birthday AND your full name?"', e:'🎂', c:['✅ OK to share','🔒 Keep private'], a:1, why:'Together, name + birthday can unlock accounts and identify you. Little pieces of info add up — that is why guards stay alert!'},
+      {q:'"What book are you reading right now?"', e:'📖', c:['✅ OK to share','🔒 Keep private'], a:0, why:'Safe! Talking about books, hobbies, and ideas is what chatbots are great for.'}
+    ],
+    g68:[
+      {q:'An AI study app says: "Paste your school login so I can sync your grades!"', e:'🧑‍💻', c:['✅ OK to share','🔒 Keep private'], a:1, why:'Huge red flag. Legit apps use official sign-in screens — they never ask you to paste passwords into a chat.'},
+      {q:'Asking a chatbot: "Can you explain photosynthesis?"', e:'🌱', c:['✅ OK to share','🔒 Keep private'], a:0, why:'Perfect use! Questions about school topics share no personal data.'},
+      {q:'An app asks to turn on precise location "to find friends near you."', e:'📍', c:['✅ OK to share','🔒 Keep private'], a:1, why:'Precise location is highly sensitive. Default to OFF, and talk it through with a parent or guardian before enabling.'},
+      {q:'Uploading a selfie showing your school logo and bus number to a public AI art app.', e:'🤳', c:['✅ OK to share','🔒 Keep private'], a:1, why:'That photo quietly reveals your school and route. Uploaded images can be stored — scrub identifying details first.'},
+      {q:'Telling the chatbot what TOPIC your essay is about to get an outline.', e:'📝', c:['✅ OK to share','🔒 Keep private'], a:0, why:'Topics and ideas are safe to share — that is using AI as a tool, not feeding it your identity.'},
+      {q:'Telling a chatbot your deepest secret "because it is not a real person anyway."', e:'🤫', c:['✅ OK to share','🔒 Keep private'], a:1, why:'Chats can be stored and reviewed — a chatbot is not a locked diary. For big feelings, a trusted human beats a bot every time.'}
+    ],
+    g912:[
+      {q:'Pasting your internship\'s confidential client document into a public chatbot "to summarize it."', e:'🗂️', c:['✅ Safe input','🔒 Data leak risk'], a:1, why:'Public AI tools may store and even train on inputs. Confidential data in = potential leak. Companies have banned tools over exactly this.'},
+      {q:'Asking AI to brainstorm angles for your college essay topic.', e:'🎓', c:['✅ Safe input','🔒 Data leak risk'], a:0, why:'Ideas and topics are low-risk. Using AI to think — while writing your own essay — keeps both integrity and privacy intact.'},
+      {q:'Uploading a friend\'s photo to a face-swap app without asking them.', e:'🫥', c:['✅ Safe input','🔒 Data leak risk'], a:1, why:'It is their face, their biometric data, their consent. Sharing someone else\'s likeness with an AI service is not your call to make.'},
+      {q:'Posting your full legal name + birthdate + hometown in a public AI forum profile.', e:'🪪', c:['✅ Safe input','🔒 Data leak risk'], a:1, why:'That trio is an identity-theft starter kit — enough to attack security questions and impersonate you. Minimize what public profiles reveal.'},
+      {q:'Using a chatbot to run mock interview questions for practice.', e:'💼', c:['✅ Safe input','🔒 Data leak risk'], a:0, why:'Great use — practice and feedback without exposing sensitive personal data. Just keep real employer secrets out of it.'},
+      {q:'"Verify your identity: enter your SSN to unlock premium AI features!"', e:'🚨', c:['✅ Safe input','🔒 Data leak risk'], a:1, why:'Textbook scam pattern: fake urgency + maximum-value data. No legitimate AI product needs your SSN in a chat box. Report and close.'}
+    ]
+  }
+},
+{
+  id:'boss', title:'Brain Boss', emoji:'👑', color:'#8C6BFF', skill:'ULTIMATE AI QUIZ', badge:'boss', type:'quiz',
+  desc:'The final challenge!',
+  intro:{
+    k2:'This is it, Ranger — the BRAIN BOSS! Answer the big questions about AI to win your crown. You have trained for this!',
+    g35:'Final boss time, Scout! Algorithms, data, predictions — everything you learned comes together here. Show the Brain Boss who is smart!',
+    g68:'The Brain Boss guards the exit with the toughest AI vocabulary and concepts. Training data? Hallucinations? Neural networks? Prove your mastery, Detective!',
+    g912:'Final gauntlet: LLMs, inference, overfitting, and responsible use. Beat this and you have genuinely covered more AI theory than most adults. Go.'
+  },
+  rounds:{
+    k2:[
+      {q:'AI is a computer that can...', e:'🧠', c:['Learn from examples','Eat cookies 🍪','Take naps 😴'], a:0, why:'AI = computers that learn from examples to do smart things, like recognize pictures or answer questions!'},
+      {q:'What does AI learn from?', e:'📚', c:['Lots of examples (data!)','Magic spells','Bedtime stories only'], a:0, why:'Data! Pictures, words, and sounds are the examples AI studies to learn.'},
+      {q:'Is AI always right?', e:'🤔', c:['No — it makes mistakes too!','Yes, always','Only on Tuesdays'], a:0, why:'AI makes mistakes, especially about things it never learned. Smart kids double-check!'},
+      {q:'If AI says something confusing or weird, you should...', e:'🙋', c:['Ask a trusted grown-up or teacher','Ask nobody','Ask the TV'], a:0, why:'Trusted grown-ups and teachers help you figure out what is true. Asking questions = superpower!'},
+      {q:'A robot vacuum that MAPS your room to clean it is using...', e:'🧹', c:['Smart computer helpers (AI!)','Tiny invisible elves','Pure luck'], a:0, why:'It uses AI to map the room and learn the best cleaning path. AI is hiding in everyday things!'},
+      {q:'YOU are smarter than AI at...', e:'💗', c:['Feelings, kindness, and big ideas','Adding giant numbers super fast','Remembering the whole internet'], a:0, why:'Computers beat us at speed and memory — but kindness, creativity, imagination, and caring? That is all YOU. Never forget it!'}
+    ],
+    g35:[
+      {q:'An ALGORITHM is...', e:'📋', c:['Step-by-step instructions','A kind of snack','A robot\'s pet'], a:0, why:'Like a recipe! Algorithms are the step-by-step instructions computers follow. You use algorithms too — like your morning routine!'},
+      {q:'DATA means...', e:'💾', c:['Information — like pictures, words, and numbers','Only top-secret codes','Robot food'], a:0, why:'Data is just information. AI needs LOTS of it to learn, like you need lots of practice to master a sport.'},
+      {q:'MACHINE LEARNING is when computers get better by...', e:'📈', c:['Studying examples','Being plugged in longer','Being yelled at'], a:0, why:'Instead of following only fixed rules, machine-learning computers improve by finding patterns in examples!'},
+      {q:'A PREDICTION is...', e:'🔮', c:['A smart guess about what happens next','A fact that is always true','A type of dance'], a:0, why:'AI predictions are educated guesses based on patterns in data — like guessing tomorrow\'s weather. Smart, but not guaranteed!'},
+      {q:'Why do AIs make mistakes?', e:'😵‍💫', c:['Their examples were limited or messy','They are lazy','Gremlins in the wires'], a:0, why:'AI is only as good as its training data. Limited or messy examples = confused AI. (You busted this in Bias Buster!)'},
+      {q:'Best move when AI gives you an answer?', e:'🕵️', c:['Double-check with a trusted source','Believe it instantly','Frame it on the wall'], a:0, why:'Trust but verify! Cross-checking AI answers with books, teachers, and reliable sites is what real AI-literate people do.'}
+    ],
+    g68:[
+      {q:'TRAINING DATA is...', e:'🏋️', c:['The examples an AI learns from','The AI\'s battery','A computer virus'], a:0, why:'Every AI model was shaped by its training data — millions of examples that taught it its patterns (and its blind spots).'},
+      {q:'GENERATIVE AI can...', e:'🎨', c:['Create new text, images, and sounds','Feel real emotions','Be alive'], a:0, why:'Generative AI produces NEW content by remixing patterns from training data. Powerful — but it does not feel, want, or live.'},
+      {q:'An AI "HALLUCINATION" is when it...', e:'👻', c:['Confidently makes something up','Sees actual ghosts','Overheats'], a:0, why:'Chatbots sometimes state false things with total confidence — fake facts, fake sources. Sounding sure is not the same as being right!'},
+      {q:'A NEURAL NETWORK is...', e:'🕸️', c:['Layers of math loosely inspired by brains','An actual human brain in a jar','A social network for robots'], a:0, why:'Neural networks pass numbers through layers of connections, adjusting them during training. Brain-INSPIRED — not a brain.'},
+      {q:'Chatbots like the famous ones basically work by predicting...', e:'💬', c:['The next likely words','The future','Your secret thoughts'], a:0, why:'Under the hood, they predict likely next words based on patterns in massive text data. Simple idea, wild results!'},
+      {q:'Machine learning is different from regular programming because ML...', e:'⚙️', c:['Learns patterns from data','Only follows hand-written rules','Never ever changes'], a:0, why:'Traditional code: humans write every rule. ML: humans provide data, and the system learns the rules. That is the big shift!'}
+    ],
+    g912:[
+      {q:'A large language model (LLM) is fundamentally trained to...', e:'📖', c:['Predict likely next tokens from massive text data','Retrieve verified facts from a database','Reason exactly like a human'], a:0, why:'Next-token prediction at scale produces startling capabilities — but it explains both the fluency AND the hallucinations.'},
+      {q:'Training vs. INFERENCE: inference is when the model...', e:'⚡', c:['Is used to generate answers','Is being built from data','Gets deleted'], a:0, why:'Training = learning the weights (expensive, done once-ish). Inference = using the trained model to respond to you (every chat).'},
+      {q:'Why can an LLM cite a paper that does not exist?', e:'🧾', c:['It generates plausible patterns, not verified facts','Publishers hide papers from it','It lies on purpose'], a:0, why:'It produces text shaped like citations because citations followed that pattern in training data. Plausibility is not truth — verify sources.'},
+      {q:'OVERFITTING means a model...', e:'🎯', c:['Memorized training data and fails on new cases','Is too small','Trains too slowly'], a:0, why:'Like memorizing practice-test answers instead of learning the subject: perfect on the practice set, lost on the real exam.'},
+      {q:'A PROMPT is...', e:'⌨️', c:['The input that steers the model\'s output','The model\'s source code','A type of GPU'], a:0, why:'Prompts set context, constraints, and goals. Clear, specific prompts get better output — a genuinely useful modern skill.'},
+      {q:'Best practice for using AI at school or work?', e:'🧭', c:['Be transparent about AI use and verify outputs','Hide that you used AI','Trust outputs completely'], a:0, why:'Disclose, verify, and stay the human-in-charge. That is the core of responsible AI use — and you just aced the whole academy.'}
+    ]
+  }
+}
+];
+
+/* ---------------- BADGES ---------------- */
+const BADGES = [
+  {id:'poweron',  name:'Power On',      emoji:'🔌', desc:'Started your first mission'},
+  {id:'trainer',  name:'Data Trainer',  emoji:'🤖', desc:'Completed Robot Trainer'},
+  {id:'spotter',  name:'Eagle Eye',     emoji:'👀', desc:'Completed AI Spotter'},
+  {id:'bias',     name:'Bias Buster',   emoji:'⚖️', desc:'Completed Bias Buster'},
+  {id:'privacy',  name:'Privacy Pro',   emoji:'🔒', desc:'Completed Privacy Guardian'},
+  {id:'boss',     name:'Boss Beater',   emoji:'👑', desc:'Beat the Brain Boss quiz'},
+  {id:'perfect',  name:'Perfect Round', emoji:'💯', desc:'Scored 100% in a mission'},
+  {id:'streak5',  name:'On Fire',       emoji:'🔥', desc:'5 correct answers in a row'},
+  {id:'stars9',   name:'Star Collector',emoji:'🌟', desc:'Earned 9 or more stars'},
+  {id:'champion', name:'AI Champion',   emoji:'🏆', desc:'Finished all 5 missions'}
+];
+const LEVEL_TITLES = ['CADET','SPARK','CIRCUIT SCOUT','DATA RANGER','BOT BUILDER','NEURAL NINJA','AI CHAMPION'];
+
+/* ---------------- STATE ---------------- */
+const S = { name:'Explorer', band:null, xp:0, score:0, stars:{}, badges:[], done:[], bestStreak:0, muted:false };
+async function saveState(){
+  const json = JSON.stringify(S);
+  try{ if(window.storage && window.storage.set){ await window.storage.set('aiq-progress', json); return; } }catch(e){}
+  try{ localStorage.setItem('aiq-progress', json); }catch(e){}   /* real web hosting: persist per browser */
+}
+async function loadState(){
+  try{
+    if(window.storage && window.storage.get){
+      const r = await window.storage.get('aiq-progress');
+      if(r && r.value){ Object.assign(S, JSON.parse(r.value)); return; }
+    }
+  }catch(e){}
+  try{
+    const raw = localStorage.getItem('aiq-progress');
+    if(raw){ Object.assign(S, JSON.parse(raw)); }
+  }catch(e){ /* first play or private mode — totally fine */ }
+}
+
+/* ---------------- UI HELPERS ---------------- */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  $(id).classList.add('on');
+  $('hud').classList.toggle('on', ['sc-hub','sc-game','sc-results','sc-intro','sc-cert'].includes(id));
+  window.scrollTo({top:0, behavior: REDUCED ? 'auto' : 'smooth'});
+}
+function updateHUD(){
+  $('hud-score').textContent = S.score;
+  $('hud-streak').textContent = G.streak || 0;
+  $('streak-pill').classList.toggle('hot', (G.streak||0) >= 3);
+  const li = Math.min(Math.floor(S.xp/120), LEVEL_TITLES.length-1);
+  $('lvl-label').textContent = 'LEVEL ' + (li+1) + ' · ' + LEVEL_TITLES[li];
+  const pct = li >= LEVEL_TITLES.length-1 ? 100 : ((S.xp % 120)/120)*100;
+  $('xpfill').style.width = pct + '%';
+  $('sound-btn').textContent = S.muted ? '🔇' : '🔊';
+}
+function toast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  $('toasts').appendChild(t);
+  setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(), 400); }, 2600);
+}
+function award(id){
+  if(S.badges.includes(id)) return;
+  const b = BADGES.find(x=>x.id===id); if(!b) return;
+  S.badges.push(id);
+  Sound.badge();
+  toast('🏅 Badge unlocked: ' + b.emoji + ' ' + b.name + '!');
+  if(G.earned) G.earned.push(b);
+  saveState();
+}
+function totalStars(){ let n=0; for(const k in S.stars) n += S.stars[k]; return n; }
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function ptsFloat(x, y, txt){
+  if(REDUCED) return;
+  const el = document.createElement('div');
+  el.className = 'pts-float'; el.textContent = txt;
+  el.style.left = (x-20)+'px'; el.style.top = (y-30)+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1050);
+}
+
+/* ---------------- BACKGROUND BLIPS ---------------- */
+function spawnBG(){
+  const icons = ['✦','＋','●','▲','✧','◆'];
+  const bg = $('bg');
+  for(let i=0;i<16;i++){
+    const b = document.createElement('span');
+    b.className = 'blip';
+    b.textContent = icons[i % icons.length];
+    b.style.left = (Math.random()*100)+'vw';
+    b.style.animationDuration = (16 + Math.random()*22)+'s';
+    b.style.animationDelay = (-Math.random()*30)+'s';
+    b.style.fontSize = (14 + Math.random()*26)+'px';
+    b.style.color = Confetti.colors[i % Confetti.colors.length];
+    bg.appendChild(b);
+  }
+}
+
+/* ---------------- HUB ---------------- */
+function isUnlocked(idx){ return idx === 0 || S.done.includes(MISSIONS[idx-1].id); }
+function renderHub(){
+  const band = BANDS.find(b=>b.id===S.band);
+  $('hub-hello').textContent = '🗺️ ' + S.name + "'s Mission Map";
+  $('hub-sub').textContent = band.emoji + ' ' + band.name + ' (' + band.grades + ') · Complete missions to unlock the next one!';
+  const path = $('map-path'); path.innerHTML = '';
+  MISSIONS.forEach((m, i)=>{
+    const node = document.createElement('div');
+    node.className = 'mission-node';
+    node.style.setProperty('--mcolor', m.color);
+    const unlocked = isUnlocked(i);
+    const done = S.done.includes(m.id);
+    const st = S.stars[m.id] || 0;
+    const isNext = unlocked && !done;
+    node.innerHTML =
+      '<button class="mnode-btn '+(unlocked?'':'locked ')+(done?'done ':'')+(isNext?'next':'')+'" data-i="'+i+'" aria-label="'+m.title+(unlocked?'':' (locked)')+'">'+(unlocked ? m.emoji : '🔒')+'</button>' +
+      '<div class="mnode-info"><h3>'+m.title+'</h3><p>'+m.desc+' · <b style="color:'+m.color+'">'+m.skill+'</b></p>' +
+      '<div class="stars-row">'+ [0,1,2].map(k=>'<span class="'+(k<st?'':'off')+'">⭐</span>').join('') +'</div></div>';
+    path.appendChild(node);
+    if(i < MISSIONS.length-1){ const c = document.createElement('div'); c.className='map-connector'; path.appendChild(c); }
+  });
+  path.querySelectorAll('.mnode-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const i = +btn.dataset.i;
+      if(!isUnlocked(i)){
+        Sound.wrong();
+        btn.style.animation = 'none'; void btn.offsetWidth; btn.style.animation = 'shakeX .45s';
+        toast('🔒 Finish the earlier missions first!');
+        return;
+      }
+      Sound.click();
+      openIntro(i);
+    });
+  });
+  $('cert-btn').style.display = S.done.length === MISSIONS.length ? 'inline-block' : 'none';
+  updateHUD();
+}
+
+/* ---------------- GAME ENGINE ---------------- */
+const G = { m:null, mi:0, items:[], i:0, correct:0, streak:0, roundScore:0, roundBestStreak:0, earned:[] };
+
+function openIntro(mi){
+  const m = MISSIONS[mi];
+  G.mi = mi;
+  $('intro-card').style.setProperty('--mcolor', m.color);
+  $('in-emoji').textContent = m.emoji;
+  $('in-title').textContent = m.title;
+  $('in-skill').textContent = m.skill;
+  $('in-blurb').textContent = m.intro[S.band];
+  showScreen('sc-intro');
+}
+
+function startMission(){
+  const m = MISSIONS[G.mi];
+  G.m = m;
+  const pool = m.rounds[S.band];
+  const train = shuffle(pool.filter(x=>!x.test));
+  const tests = pool.filter(x=>x.test);
+  G.items = train.concat(tests);
+  G.i = 0; G.correct = 0; G.streak = 0; G.roundScore = 0; G.roundBestStreak = 0; G.earned = [];
+  award('poweron');
+  $('g-title').textContent = m.emoji + ' ' + m.title;
+  document.querySelector('#sc-game').style.setProperty('--mcolor', m.color);
+  $('train-meter').classList.toggle('on', m.type === 'trainer');
+  const prog = $('g-progress'); prog.innerHTML = '';
+  G.items.forEach(()=>{ const d = document.createElement('div'); d.className='pdot'; prog.appendChild(d); });
+  Sound.whoosh();
+  showScreen('sc-game');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const it = G.items[G.i];
+  const dots = document.querySelectorAll('.pdot');
+  dots.forEach((d,k)=>d.classList.toggle('now', k===G.i));
+  if(G.m.type === 'trainer'){
+    const trainCount = G.items.filter(x=>!x.test).length;
+    const learned = Math.min(G.i, trainCount);
+    $('tm-fill').style.width = (learned/trainCount*100) + '%';
+    $('tm-label').textContent = it.test ? '🧪 TEST TIME — Byte is fully trained!' : '🧠 Byte\'s training power: ' + learned + '/' + trainCount + ' examples';
+  }
+  $('q-phase').style.display = it.test ? 'inline-block' : 'none';
+  $('q-phase').textContent = '🧪 TEST TIME!';
+  $('q-text').innerHTML = (it.e ? '<span class="q-emoji">'+it.e+'</span>' : '') + it.q;
+  const ch = $('choices');
+  ch.innerHTML = '';
+  ch.className = it.c.length === 3 ? 'three' : 'two';
+  it.c.forEach((label, idx)=>{
+    const b = document.createElement('button');
+    b.className = 'choice-btn';
+    b.innerHTML = label;
+    b.addEventListener('click', (ev)=>answer(idx, b, ev));
+    ch.appendChild(b);
+  });
+  $('explain').classList.remove('on');
+  $('next-btn').style.display = 'none';
+}
+
+function answer(idx, btn, ev){
+  const it = G.items[G.i];
+  const buttons = document.querySelectorAll('.choice-btn');
+  buttons.forEach(b=>b.disabled = true);
+  const right = idx === it.a;
+  const dots = document.querySelectorAll('.pdot');
+  dots[G.i].classList.remove('now');
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
+
+  if(right){
+    G.correct++; G.streak++;
+    G.roundBestStreak = Math.max(G.roundBestStreak, G.streak);
+    S.bestStreak = Math.max(S.bestStreak, G.streak);
+    const bonus = 20 * Math.max(0, Math.min(G.streak,5)-1);
+    const pts = 100 + bonus;
+    G.roundScore += pts; S.score += pts;
+    S.xp += Math.round(pts/10);
+    btn.classList.add('right');
+    buttons.forEach(b=>{ if(b!==btn) b.classList.add('dim'); });
+    dots[G.i].classList.add('hit');
+    Sound.correct();
+    Confetti.burst(cx, cy, 24);
+    ptsFloat(cx, cy, '+'+pts);
+    $('ex-praise').textContent = PRAISE[Math.floor(Math.random()*PRAISE.length)] + (bonus ? '  🔥 STREAK BONUS +'+bonus+'!' : '');
+    $('ex-praise').className = 'good';
+    $('ex-byte').innerHTML = byteSVG('excited', 56);
+    if(G.streak === 5) award('streak5');
+  } else {
+    G.streak = 0;
+    btn.classList.add('wrong');
+    buttons[it.a].classList.add('right');
+    buttons.forEach(b=>{ if(b!==btn && b!==buttons[it.a]) b.classList.add('dim'); });
+    dots[G.i].classList.add('miss');
+    Sound.wrong();
+    $('ex-praise').textContent = ENCOURAGE[Math.floor(Math.random()*ENCOURAGE.length)];
+    $('ex-praise').className = 'bad';
+    $('ex-byte').innerHTML = byteSVG('oops', 56);
+  }
+  $('ex-why').textContent = it.why;
+  $('explain').classList.add('on');
+  $('next-btn').style.display = 'block';
+  $('next-btn').textContent = G.i < G.items.length-1 ? 'NEXT ➜' : '🏁 FINISH MISSION';
+  updateHUD();
+}
+
+function nextQuestion(){
+  Sound.click();
+  G.i++;
+  if(G.i < G.items.length){ renderQuestion(); }
+  else { finishMission(); }
+}
+
+function finishMission(){
+  const m = G.m;
+  const total = G.items.length;
+  const acc = G.correct / total;
+  const stars = acc >= 0.9 ? 3 : acc >= 0.65 ? 2 : acc >= 0.4 ? 1 : 0;
+  const prevStars = S.stars[m.id] || 0;
+  S.stars[m.id] = Math.max(prevStars, stars);
+  if(!S.done.includes(m.id) && stars > 0) S.done.push(m.id);
+
+  if(stars > 0) award(m.badge);
+  if(acc === 1) award('perfect');
+  if(totalStars() >= 9) award('stars9');
+  const allDone = S.done.length === MISSIONS.length;
+  if(allDone) award('champion');
+  saveState();
+
+  /* results screen */
+  $('res-head').textContent =
+    stars === 3 ? '🌟 SUPERSTAR! 🌟' :
+    stars === 2 ? 'Mission Complete!' :
+    stars === 1 ? 'Mission Complete!' : 'So close!';
+  $('res-sub').textContent =
+    stars === 3 ? 'A perfect-tier run — Byte is doing a happy dance!' :
+    stars === 2 ? 'Great work! One more run could earn 3 stars!' :
+    stars === 1 ? 'You made it through! Replay to sharpen those skills!' :
+    'Give it another go — you learn more every single try!';
+  $('res-byte').innerHTML = byteSVG(stars >= 2 ? 'excited' : (stars === 1 ? 'happy' : 'oops'), 110);
+  $('res-correct').textContent = G.correct + '/' + total;
+  $('res-points').textContent = G.roundScore;
+  $('res-beststreak').textContent = G.roundBestStreak;
+  const rb = $('res-badges'); rb.innerHTML = '';
+  G.earned.forEach(b=>{
+    const chip = document.createElement('span');
+    chip.className = 'badge-chip'; chip.textContent = b.emoji + ' ' + b.name;
+    rb.appendChild(chip);
+  });
+  const starSpans = $('res-stars').querySelectorAll('span');
+  starSpans.forEach(s=>s.classList.remove('lit'));
+  showScreen('sc-results');
+  if(stars >= 1) Sound.fanfare(); else Sound.wrong();
+  for(let k=0;k<stars;k++){
+    setTimeout(()=>{ starSpans[k].classList.add('lit'); Sound.star(); }, 500 + k*480);
+  }
+  if(stars === 3) setTimeout(()=>Confetti.rain(7), 500);
+  if(allDone && !G.certShown){ setTimeout(()=>toast('🏆 ALL MISSIONS COMPLETE — certificate unlocked on the map!'), 2400); }
+  updateHUD();
+}
+
+/* ---------------- BADGES + MODALS ---------------- */
+function renderBadges(){
+  const g = $('badge-grid'); g.innerHTML = '';
+  BADGES.forEach(b=>{
+    const earned = S.badges.includes(b.id);
+    const c = document.createElement('div');
+    c.className = 'badge-cell ' + (earned ? 'earned' : 'locked');
+    c.innerHTML = '<span class="be">'+(earned ? b.emoji : '🔒')+'</span><div class="bn">'+b.name+'</div><div class="bd">'+b.desc+'</div>';
+    g.appendChild(c);
+  });
+}
+function openModal(id){ $(id).classList.add('on'); }
+function closeModal(id){ $(id).classList.remove('on'); }
+
+/* ---------------- CERTIFICATE ---------------- */
+function showCert(){
+  const band = BANDS.find(b=>b.id===S.band);
+  $('cert-name').textContent = S.name;
+  const d = new Date();
+  $('cert-meta').textContent = '⭐ ' + totalStars() + '/15 stars · 🏅 ' + S.badges.length + '/' + BADGES.length + ' badges · ' + band.emoji + ' ' + band.name + ' · ' + d.toLocaleDateString();
+  showScreen('sc-cert');
+  Sound.fanfare();
+  setTimeout(()=>Confetti.rain(9), 300);
+}
+
+/* ---------------- BAND PICKER ---------------- */
+function renderBands(){
+  const g = $('band-grid'); g.innerHTML = '';
+  BANDS.forEach(b=>{
+    const c = document.createElement('button');
+    c.className = 'band-card';
+    c.style.setProperty('--accent', b.color);
+    c.innerHTML = '<span class="bemoji">'+b.emoji+'</span><div class="bname">'+b.name+'</div><div class="bgrades">'+b.grades+'</div>';
+    c.addEventListener('click', ()=>{
+      Sound.pop();
+      S.band = b.id;
+      saveState();
+      renderHub();
+      showScreen('sc-hub');
+    });
+    g.appendChild(c);
+  });
+}
+
+/* ---------------- WIRING ---------------- */
+function init(){
+  spawnBG();
+  Confetti.init();
+  $('splash-byte').innerHTML = byteSVG('happy');
+  renderBands();
+
+  loadState().then(()=>{
+    if(S.name && S.name !== 'Explorer') $('name-input').value = S.name;
+    Sound.muted = !!S.muted;
+    updateHUD();
+  });
+
+  $('start-btn').addEventListener('click', ()=>{
+    Sound.ensure(); Sound.fanfare();
+    const n = $('name-input').value.trim();
+    S.name = n || 'Explorer';
+    saveState();
+    if(S.band){ renderHub(); showScreen('sc-hub'); }
+    else showScreen('sc-band');
+  });
+  $('in-play').addEventListener('click', ()=>{ Sound.click(); startMission(); });
+  $('next-btn').addEventListener('click', nextQuestion);
+  $('res-replay').addEventListener('click', ()=>{ Sound.click(); openIntro(G.mi); });
+  $('res-map').addEventListener('click', ()=>{ Sound.click(); renderHub(); showScreen('sc-hub'); });
+  $('home-btn').addEventListener('click', ()=>{ Sound.click(); renderHub(); showScreen('sc-hub'); });
+  $('switch-band-btn').addEventListener('click', ()=>{ Sound.click(); showScreen('sc-band'); });
+  $('cert-btn').addEventListener('click', showCert);
+  $('cert-back').addEventListener('click', ()=>{ Sound.click(); renderHub(); showScreen('sc-hub'); });
+  $('cert-new').addEventListener('click', ()=>{
+    Sound.pop();
+    S.score = 0; S.xp = 0; S.stars = {}; S.done = []; S.badges = []; S.bestStreak = 0;
+    saveState(); updateHUD(); showScreen('sc-band');
+  });
+  $('badges-btn').addEventListener('click', ()=>{ Sound.click(); renderBadges(); openModal('badges-modal'); });
+  $('info-btn').addEventListener('click', ()=>{ Sound.click(); openModal('info-modal'); });
+  $('sound-btn').addEventListener('click', ()=>{
+    S.muted = !S.muted; Sound.muted = S.muted;
+    updateHUD(); saveState();
+    if(!S.muted) Sound.pop();
+  });
+  document.querySelectorAll('.modal-close').forEach(b=>{
+    b.addEventListener('click', ()=>{ Sound.click(); closeModal(b.dataset.close); });
+  });
+  document.querySelectorAll('.modal-wrap').forEach(w=>{
+    w.addEventListener('click', (e)=>{ if(e.target === w) closeModal(w.id); });
+  });
+  $('name-input').addEventListener('keydown', (e)=>{ if(e.key === 'Enter') $('start-btn').click(); });
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+<footer id="credit">Made by David Lee</footer>
+</body>
+</html>

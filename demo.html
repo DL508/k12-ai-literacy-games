@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Demo & Walkthrough · AI Literacy Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F0B2E;--ink:#fff;--sub:#B9B3E8;--card:#1B1450;--border:rgba(140,107,255,.3);
+  --cyan:#41E9FF;--yellow:#FFD23F;--pink:#FF9EC4;color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);line-height:1.6;
+  background:radial-gradient(900px 600px at 80% -10%,#2E2378 0%,transparent 55%),
+   radial-gradient(700px 600px at -5% 110%,#3A1C66 0%,transparent 55%),linear-gradient(180deg,var(--bg),#0a0820);
+  min-height:100vh;padding:0 20px calc(60px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,.d{font-family:'Baloo 2',cursive}
+.wrap{max-width:880px;margin:0 auto}
+header{text-align:center;padding:54px 0 20px}
+.kick{display:inline-block;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:800;
+  color:var(--yellow);border:1px solid rgba(255,210,63,.4);padding:6px 14px;border-radius:999px;margin-bottom:16px}
+h1{font-size:clamp(2.1rem,7vw,3rem);background:linear-gradient(90deg,var(--cyan),var(--pink),var(--yellow));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lede{color:var(--sub);max-width:560px;margin:12px auto 0}
+.toc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:26px 0 10px}
+.toc a{text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--border);
+  border-radius:999px;padding:8px 16px;font-weight:800;font-size:.9rem;transition:transform .15s}
+.toc a:hover{transform:translateY(-2px)}
+section{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:26px;margin:22px 0;
+  border-top:6px solid var(--accent,#8C6BFF)}
+.s-students{--accent:var(--cyan)} .s-teachers{--accent:var(--yellow)} .s-parents{--accent:var(--pink)}
+.head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.head .ic{font-size:2rem;width:56px;height:56px;flex:none;display:grid;place-items:center;border-radius:16px;background:#ffffff0d}
+.head h2{font-size:1.5rem;line-height:1.1}
+.head .who{color:var(--sub);font-size:.85rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.shot{width:100%;border-radius:14px;border:1px solid var(--border);margin:14px 0;display:block}
+.feat{list-style:none;display:grid;gap:8px;margin:10px 0 18px}
+.feat li{padding-left:26px;position:relative;color:#E7E3FF}
+.feat li:before{content:"✦";position:absolute;left:4px;color:var(--accent,#8C6BFF)}
+.play{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;
+  background:var(--accent,#8C6BFF);color:#13102e;border-radius:14px;padding:12px 22px;transition:transform .15s}
+.play:hover{transform:translateY(-2px)}
+.note{background:#ffffff0a;border:1px dashed var(--border);border-radius:16px;padding:16px 18px;color:var(--sub);font-size:.92rem;margin-top:10px}
+.how{counter-reset:step;list-style:none;display:grid;gap:12px;margin-top:10px}
+.how li{counter-increment:step;padding-left:46px;position:relative;color:#E7E3FF}
+.how li:before{content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;
+  background:var(--cyan);color:#06222a;font-weight:800;display:grid;place-items:center;font-family:'Baloo 2',cursive}
+footer{text-align:center;color:var(--sub);font-size:.82rem;font-weight:700;padding:30px 0 0}
+a.inline{color:var(--cyan);font-weight:800}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="kick">Demo &amp; Walkthrough</span>
+    <h1>AI Literacy Games</h1>
+    <p class="lede">An illustrated tour of three free, open-source games that help a whole K–12 school
+      community — students, teachers, and parents — understand how AI really works. Scroll to see each
+      one, or jump straight in.</p>
+    <nav class="toc">
+      <a href="#students">🚀 Students</a>
+      <a href="#teachers">🏛️ Teachers</a>
+      <a href="#parents">☕ Parents</a>
+      <a href="#how">How it works</a>
+    </nav>
+  </header>
+
+  <section id="students" class="s-students">
+    <div class="head"><span class="ic">🚀</span><div><div class="who">For students · K–12</div><h2>AI Quest Academy</h2></div></div>
+    <p>A bright arcade where learners train a robot mascot named <b>Byte</b>, bust bias, guard their
+      privacy, and climb from Cadet to AI Champion — across four grade bands (K‑2, 3‑5, 6‑8, 9‑12).</p>
+    <img class="shot" src="screenshots/students.svg" alt="Screenshot of AI Quest Academy showing a Robot Trainer round where the player sorts a dolphin as a sea animal and a cup as trash">
+    <ul class="feat">
+      <li>5 mini‑games: Robot Trainer, AI Spotter, Bias Buster, Privacy Guardian, Brain Boss</li>
+      <li>128 questions, re‑written for each of four grade bands</li>
+      <li>Synthesized sounds, confetti, XP levels, 10 badges, and a printable certificate</li>
+    </ul>
+    <a class="play" href="ai-quest-academy.html">▶ Play AI Quest Academy</a>
+  </section>
+
+  <section id="teachers" class="s-teachers">
+    <div class="head"><span class="ic">🏛️</span><div><div class="who">For teachers · every subject</div><h2>The Socratic Staffroom</h2></div></div>
+    <p>A chalkboard seminar that trains the one move that matters: answering a student's AI claim not
+      with a lecture or a ban, but with the <b>right next question</b> — across English, History, Math,
+      Languages, PE, Music, Science, and the Humanities.</p>
+    <img class="shot" src="screenshots/teachers.svg" alt="Screenshot of The Socratic Staffroom showing a student claim about chatbot citations and the correct Socratic question to ask next">
+    <ul class="feat">
+      <li>48 real classroom scenarios across 8 subjects</li>
+      <li>Six Socratic question types grow a collectible Laurel Wreath</li>
+      <li>Each subject unlocks a ready‑to‑use seminar opener for class tomorrow</li>
+    </ul>
+    <a class="play" href="the-socratic-staffroom.html">▶ Play The Socratic Staffroom</a>
+  </section>
+
+  <section id="parents" class="s-parents">
+    <div class="head"><span class="ic">☕</span><div><div class="who">For parents · talk with your kids</div><h2>The AI Talk</h2></div></div>
+    <p>A warm kitchen‑table game for the questions kids bring home. Parents practice replies that keep
+      the conversation open, then collect a printable deck of 15 real conversation starters.</p>
+    <img class="shot" src="screenshots/parents.svg" alt="Screenshot of The AI Talk showing a kid's claim about using ChatGPT for homework and the best parental response">
+    <ul class="feat">
+      <li>5 missions: Myth Meltdown, Kid Says…, Scam Shield, Privacy Patrol, Jargon Buster</li>
+      <li>A collectible, printable deck of 15 dinner‑table conversation cards</li>
+      <li>Warm synthesized sounds, badges, parent levels, and a certificate</li>
+    </ul>
+    <a class="play" href="the-ai-talk.html">▶ Play The AI Talk</a>
+  </section>
+
+  <section id="how">
+    <div class="head"><span class="ic">🧭</span><div><div class="who">In a nutshell</div><h2>How it works</h2></div></div>
+    <ol class="how">
+      <li>Open any game — no sign‑up, no download, works on any phone, tablet, or computer.</li>
+      <li>Play through short rounds; every answer explains the <i>why</i>, right or wrong.</li>
+      <li>Earn badges, levels, wreath leaves, and a printable certificate as you go.</li>
+      <li>Progress saves automatically in your own browser — nothing is ever sent anywhere.</li>
+    </ol>
+    <div class="note"><b>Privacy by design.</b> No accounts, no tracking, no ads, no data collection.
+      A player's name and progress live only on their own device. That's what makes these games
+      safe to hand to a whole school community.</div>
+    <p style="margin-top:16px"><a class="inline" href="index.html">← Back to the game menu</a></p>
+  </section>
+
+  <footer>Made by David Lee · Free &amp; open source (MIT) · For the K‑12 school community</footer>
+</div>
+</body>
+</html>

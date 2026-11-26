@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Literacy Games · For K-12 School Community</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#0F0B2E; --bg1:#1B1450; --ink:#FFFFFF; --sub:#B9B3E8;
+  --cyan:#41E9FF; --yellow:#FFD23F; --pink:#FF9EC4;
+  --card:#241B63; --border:rgba(140,107,255,.3);
+  color-scheme: dark;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(900px 600px at 80% -10%, #2E2378 0%, transparent 55%),
+    radial-gradient(700px 600px at -5% 110%, #3A1C66 0%, transparent 55%),
+    linear-gradient(180deg,var(--bg0),#0a0820);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:40px 20px calc(30px + env(safe-area-inset-bottom,0px));overflow-x:hidden;
+}
+h1,h2,.display{font-family:'Baloo 2',cursive}
+/* floating blips */
+.blip{position:fixed;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 35% 35%, rgba(65,233,255,.25), transparent 70%);
+  animation:floaty linear infinite}
+@keyframes floaty{from{transform:translateY(12vh) scale(.8);opacity:0}
+  12%{opacity:1}88%{opacity:.8}to{transform:translateY(-110vh) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion: reduce){.blip{display:none}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+main{position:relative;z-index:1;max-width:460px;width:100%;animation:pop .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+.kicker{display:inline-block;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+  font-weight:800;color:var(--yellow);border:1px solid rgba(255,210,63,.4);
+  padding:6px 14px;border-radius:999px;margin-bottom:18px}
+h1{font-size:clamp(2.1rem,8vw,3rem);line-height:1.05;font-weight:800;
+  background:linear-gradient(90deg,var(--cyan),var(--pink),var(--yellow));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lede{color:var(--sub);margin:12px auto 26px;font-size:1rem;line-height:1.55;max-width:380px}
+.cards{display:grid;gap:14px}
+a.card{display:flex;align-items:center;gap:16px;text-align:left;text-decoration:none;
+  background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px 18px;
+  color:var(--ink);transition:transform .16s,box-shadow .16s,border-color .16s;position:relative;overflow:hidden}
+a.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--accent)}
+a.card:hover,a.card:focus-visible{transform:translateY(-4px);border-color:var(--accent);
+  box-shadow:0 12px 30px rgba(10,6,30,.5);outline:none}
+.ic{font-size:2rem;width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:15px;
+  background:rgba(255,255,255,.06)}
+.txt{flex:1}
+.title{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.15rem;line-height:1.1}
+.who{display:block;font-size:.8rem;color:var(--sub);font-weight:700;margin-top:2px}
+.go{font-size:1.3rem;color:var(--accent);font-weight:800}
+.c-students{--accent:var(--cyan)}
+.c-teachers{--accent:var(--yellow)}
+.c-parents{--accent:var(--pink)}
+.note{margin-top:22px;font-size:.8rem;color:var(--sub);line-height:1.5}
+footer{margin-top:26px;font-size:.78rem;color:var(--sub);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <span class="kicker">For K-12 School Community</span>
+  <h1>AI Literacy Games</h1>
+  <p class="lede">Three quick, playful games about how AI really works — one each for students, teachers, and parents. No account, no download, nothing collected.</p>
+  <nav class="cards">
+    <a class="card c-students" href="ai-quest-academy.html">
+      <span class="ic">🚀</span>
+      <span class="txt"><span class="title">AI Quest Academy</span><span class="who">For students · K–12</span></span>
+      <span class="go">→</span>
+    </a>
+    <a class="card c-teachers" href="the-socratic-staffroom.html">
+      <span class="ic">🏛️</span>
+      <span class="txt"><span class="title">The Socratic Staffroom</span><span class="who">For teachers · every subject</span></span>
+      <span class="go">→</span>
+    </a>
+    <a class="card c-parents" href="the-ai-talk.html">
+      <span class="ic">☕</span>
+      <span class="txt"><span class="title">The AI Talk</span><span class="who">For parents · talk with your kids</span></span>
+      <span class="go">→</span>
+    </a>
+  </nav>
+  <p class="note">Each game takes about 15 minutes. Progress saves on the device you play on.</p>
+  <footer>Made by David Lee</footer>
+</main>
+<script>
+(function(){
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for(var i=0;i<8;i++){
+    var b=document.createElement('div'); b.className='blip';
+    var s=16+Math.random()*44; b.style.width=b.style.height=s+'px';
+    b.style.left=Math.random()*100+'vw'; b.style.bottom='-60px';
+    b.style.animationDuration=(16+Math.random()*16)+'s';
+    b.style.animationDelay=(-Math.random()*18)+'s';
+    document.body.appendChild(b);
+  }
+})();
+</script>
+</body>
+</html>

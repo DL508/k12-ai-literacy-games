@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Socratic Staffroom — An AI Literacy Game for Teachers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Karla:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --board:#173B36; --board2:#0F2A26; --wood:#7A4E2D; --wood2:#5C3920;
+  --chalk:#F7F2E4; --chalkdim:#CBDAD2; --gold:#D9A441; --gold2:#F2C879;
+  --aegean:#4E93A8; --terra:#C96F4A; --sage:#8FBF8F; --wrong:#D07B5B;
+  --ink:#22332F; --shadow:0 12px 32px rgba(6,18,16,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Karla',system-ui,sans-serif;color:var(--chalk);
+  background:
+    radial-gradient(900px 600px at 85% -10%, #1E4A43 0%, transparent 55%),
+    radial-gradient(800px 600px at -10% 110%, #143B33 0%, transparent 55%),
+    linear-gradient(180deg,#0F2A26 0%, #0B211E 100%);
+  min-height:100vh;overflow-x:hidden;
+}
+h1,h2,h3,.display{font-family:'Marcellus',serif;font-weight:400;letter-spacing:.02em}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+.hidden{display:none!important}
+
+/* chalk dust motes */
+.mote{position:fixed;border-radius:50%;background:rgba(247,242,228,.5);filter:blur(1.5px);
+  pointer-events:none;z-index:0;animation:drift linear infinite}
+@keyframes drift{from{transform:translateY(10vh) translateX(0);opacity:0}
+  15%{opacity:.7} 85%{opacity:.5} to{transform:translateY(-110vh) translateX(30px);opacity:0}}
+
+/* ---------- HUD ---------- */
+#hud{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;
+  padding:10px 14px;background:rgba(11,30,27,.88);backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(217,164,65,.25)}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(247,242,228,.07);
+  border:1px solid rgba(217,164,65,.3);border-radius:999px;padding:5px 12px;
+  font-weight:800;font-size:.85rem;white-space:nowrap}
+.pill .num{color:var(--gold2)}
+#xpwrap{flex:1;min-width:70px;max-width:280px}
+#xplabel{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);
+  font-weight:800;margin-bottom:3px;text-align:center;font-family:'Marcellus',serif}
+#xpbar{height:10px;border-radius:999px;background:rgba(247,242,228,.1);overflow:hidden;
+  border:1px solid rgba(217,164,65,.3)}
+#xpfill{height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,var(--gold),var(--terra));transition:width .6s cubic-bezier(.34,1.56,.64,1)}
+.iconbtn{font-size:1.1rem;background:rgba(247,242,228,.07);border:1px solid rgba(217,164,65,.3);
+  border-radius:12px;width:38px;height:38px;display:grid;place-items:center;transition:transform .15s}
+.iconbtn:hover{transform:scale(1.1)}
+.iconbtn:focus-visible,.btn:focus-visible,.choice:focus-visible,.crest:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- layout & buttons ---------- */
+.screen{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:26px 18px 90px;
+  animation:screenin .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes screenin{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font-weight:800;font-size:1rem;border-radius:14px;padding:14px 26px;
+  transition:transform .15s,box-shadow .15s;position:relative}
+.btn:active{transform:scale(.96)}
+.btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#4A3208;
+  box-shadow:0 6px 0 #8F6416, var(--shadow)}
+.btn-gold:hover{transform:translateY(-2px)}
+.btn-ghost{background:rgba(247,242,228,.07);border:2px solid rgba(217,164,65,.4);color:var(--chalk)}
+.btn-ghost:hover{background:rgba(247,242,228,.14)}
+.btn-terra{background:linear-gradient(180deg,#DB8763,var(--terra));color:#fff;box-shadow:0 6px 0 #8F4326,var(--shadow)}
+.btn-terra:hover{transform:translateY(-2px)}
+
+/* ---------- splash ---------- */
+#sc-splash{text-align:center;padding-top:30px}
+.kicker{display:inline-block;font-size:.7rem;letter-spacing:.26em;text-transform:uppercase;
+  font-weight:800;color:var(--gold2);border:1px solid rgba(217,164,65,.45);
+  padding:6px 16px;border-radius:999px;margin-bottom:18px;font-family:'Marcellus',serif}
+#sc-splash h1{font-size:clamp(2.4rem,7.5vw,4.2rem);line-height:1.05;color:var(--chalk)}
+#sc-splash h1 em{font-style:normal;color:var(--gold2);
+  border-bottom:4px dotted rgba(217,164,65,.6)}
+.tagline{margin:16px auto 4px;max-width:560px;color:#D9E4DC;font-size:1.03rem;line-height:1.6}
+.motto{font-family:'Marcellus',serif;color:var(--gold2);margin-top:10px;font-size:.95rem;font-style:italic}
+#minerva-splash{margin:12px auto 0;width:150px;animation:perch 3.8s ease-in-out infinite}
+@keyframes perch{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(-1.5deg)}}
+.namebox{margin:22px auto 12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#nameinput{background:var(--chalk);color:var(--ink);border:none;border-radius:14px;
+  padding:14px 18px;font-size:1.05rem;font-weight:700;width:min(300px,72vw);text-align:center;
+  box-shadow:inset 0 3px 8px rgba(34,51,47,.25)}
+#nameinput::placeholder{color:#8FA39B}
+.smallnote{font-size:.78rem;color:#9FB8AE;margin-top:8px}
+
+/* ---------- CHALKBOARD HUB (signature) ---------- */
+#sc-hub .hub-head{text-align:center;margin-bottom:16px}
+#sc-hub h2{font-size:clamp(1.7rem,5vw,2.3rem)}
+#sc-hub .hub-sub{color:#CBDAD2;margin-top:6px;font-size:.93rem;max-width:640px;margin-inline:auto}
+.boardframe{background:linear-gradient(180deg,var(--wood),var(--wood2));border-radius:18px;
+  padding:16px;box-shadow:var(--shadow);max-width:760px;margin:0 auto}
+.board{background:
+   radial-gradient(600px 300px at 30% 20%, rgba(247,242,228,.045), transparent 60%),
+   radial-gradient(500px 300px at 80% 90%, rgba(247,242,228,.035), transparent 60%),
+   linear-gradient(180deg,var(--board),var(--board2));
+  border-radius:10px;padding:22px 20px 18px;border:2px solid #0B211E;position:relative}
+.board-title{font-family:'Marcellus',serif;text-align:center;color:var(--chalk);
+  font-size:1.25rem;letter-spacing:.06em;margin-bottom:4px}
+.board-under{width:150px;height:3px;margin:0 auto 16px;border-radius:3px;
+  background:repeating-linear-gradient(90deg,var(--gold2) 0 12px, transparent 12px 18px);opacity:.8}
+.crests{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px}
+.crest{position:relative;border:2.5px dashed rgba(247,242,228,.5);border-radius:16px 18px 15px 17px;
+  padding:14px 10px 11px;text-align:center;color:var(--chalk);background:rgba(247,242,228,.03);
+  transition:transform .16s,border-color .16s,background .16s}
+.crest:hover{transform:translateY(-4px) rotate(-.6deg);border-color:var(--gold2);background:rgba(247,242,228,.07)}
+.crest .c-emoji{font-size:1.9rem;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.crest .c-name{font-family:'Marcellus',serif;font-size:1rem;display:block;margin-top:6px}
+.crest .c-stars{display:block;margin-top:6px;font-size:.82rem;letter-spacing:2px;color:var(--gold2)}
+.crest.done{border-style:solid;border-color:var(--gold)}
+.crest .c-chip{position:absolute;top:-9px;right:-6px;background:var(--gold);color:#4A3208;
+  font-size:.62rem;font-weight:800;border-radius:999px;padding:3px 8px;transform:rotate(6deg)}
+.board-prompts{margin-top:16px;border-top:2px dashed rgba(247,242,228,.25);padding-top:12px}
+.bp-title{font-family:'Marcellus',serif;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--gold2);margin-bottom:8px;text-align:center}
+.bp-list{display:flex;flex-direction:column;gap:6px;max-height:150px;overflow:auto}
+.bp{font-size:.84rem;color:#E7EDE3;line-height:1.45;padding-left:18px;position:relative;animation:screenin .4s}
+.bp:before{content:"✏️";position:absolute;left:0;top:0;font-size:.75rem}
+.bp.locked{color:#6F8B82;font-style:italic}
+.hub-actions{display:flex;gap:12px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+
+/* wreath */
+.wreath-wrap{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px auto 4px;flex-wrap:wrap}
+.wreath-svg{filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.wreath-label{max-width:280px;font-size:.85rem;color:#CBDAD2;line-height:1.5}
+.wreath-label b{color:var(--gold2);font-family:'Marcellus',serif;letter-spacing:.04em}
+.leaf{transition:fill .5s;}
+.leaf.lit{animation:leafpop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes leafpop{from{transform:scale(.4);transform-origin:center}to{transform:scale(1)}}
+
+/* ---------- intro & game ---------- */
+.parchment{background:var(--chalk);color:var(--ink);border-radius:18px;padding:26px 24px;
+  box-shadow:var(--shadow);max-width:660px;margin:0 auto;position:relative}
+.parchment:before{content:"";position:absolute;inset:8px;border:1.5px solid rgba(34,51,47,.18);
+  border-radius:12px;pointer-events:none}
+.intro-card{text-align:center}
+.intro-card h2{font-size:1.8rem;margin:8px 0 2px}
+.intro-card .sub-tag{color:#6E8078;font-weight:800;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase}
+.intro-card p{margin-top:12px;line-height:1.65;color:#3E5049;font-size:1rem}
+.gametop{display:flex;align-items:center;gap:12px;max-width:660px;margin:0 auto 16px}
+.gametop .m-label{font-family:'Marcellus',serif;font-size:.95rem;color:var(--gold2);flex:1;text-align:center;letter-spacing:.05em}
+.dots{display:flex;gap:6px;justify-content:center}
+.dot{width:10px;height:10px;border-radius:50%;background:rgba(247,242,228,.18);border:1px solid rgba(217,164,65,.4)}
+.dot.on{background:var(--gold)} .dot.good{background:var(--sage);border-color:var(--sage)} .dot.bad{background:var(--wrong);border-color:var(--wrong)}
+.student-tag{display:inline-flex;align-items:center;gap:8px;background:#E8EEE6;color:#40554D;font-weight:800;
+  font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:5px 13px;margin-bottom:12px}
+.q-text{font-family:'Marcellus',serif;font-size:1.28rem;line-height:1.45;color:#22332F}
+.q-text:before{content:"“";color:var(--terra)}
+.q-text:after{content:"”";color:var(--terra)}
+.ask-label{margin-top:16px;font-weight:800;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#6E8078}
+.choices{display:grid;gap:10px;margin-top:10px}
+.choice{background:#fff;border:2px solid #DCE4DA;border-radius:14px;padding:14px 16px;text-align:left;
+  font-weight:600;font-size:.96rem;color:var(--ink);line-height:1.5;transition:transform .13s,border-color .13s,background .13s;
+  box-shadow:0 4px 0 #D5DDD1}
+.choice:hover:not(:disabled){transform:translateY(-2px);border-color:var(--gold)}
+.choice:disabled{cursor:default}
+.choice.correct{background:#EAF4E7;border-color:#7FAE7F;box-shadow:0 4px 0 #7FAE7F;animation:pop .4s}
+.choice.wrong{background:#FAECE4;border-color:var(--wrong);box-shadow:0 4px 0 #C98A6E;animation:shake .4s}
+.choice.dim{opacity:.5}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.feedback{margin-top:16px;display:none;animation:screenin .35s}
+.feedback.show{display:block}
+.verdict{font-family:'Marcellus',serif;font-size:1.15rem}
+.verdict.good{color:#3E7A4E}.verdict.bad{color:#B05E3B}
+.qtype{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:#F1E7CE;color:#8F6416;
+  border:1.5px solid var(--gold);font-weight:800;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
+  border-radius:999px;padding:4px 12px}
+.why{margin-top:9px;color:#3E5049;line-height:1.6;font-size:.94rem}
+.tip{margin-top:12px;background:#173B36;color:#E7EDE3;border-radius:12px;padding:12px 15px;
+  font-size:.9rem;line-height:1.55;border:2px dashed rgba(247,242,228,.4)}
+.tip b{color:var(--gold2);font-family:'Marcellus',serif;letter-spacing:.04em}
+.game-actions{max-width:660px;margin:16px auto 0;display:flex;justify-content:flex-end}
+.ptsfloat{position:fixed;font-family:'Marcellus',serif;color:var(--gold2);z-index:80;
+  pointer-events:none;animation:ptsup 1s ease-out forwards;font-size:1.45rem;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+@keyframes ptsup{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-56px)}}
+
+/* ---------- results & cert & modal & toast ---------- */
+#sc-results{text-align:center}
+.stars-row{font-size:3rem;letter-spacing:8px;margin:8px 0;min-height:64px}
+.stars-row span{display:inline-block;opacity:.25;transform:scale(.6)}
+.stars-row span.lit{opacity:1;animation:starpop .5s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes starpop{from{transform:scale(.3) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+.result-praise{font-family:'Marcellus',serif;font-size:clamp(1.5rem,5vw,2.1rem)}
+.statgrid{display:flex;gap:12px;justify-content:center;margin:18px 0;flex-wrap:wrap}
+.stat{background:rgba(247,242,228,.06);border:1px solid rgba(217,164,65,.3);border-radius:14px;
+  padding:12px 20px;min-width:104px}
+.stat .v{font-family:'Marcellus',serif;font-size:1.5rem;color:var(--gold2)}
+.stat .l{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#9FB8AE}
+#sc-cert h2{text-align:center;font-size:1.9rem;margin-bottom:14px}
+.cert{background:var(--chalk);color:var(--ink);border-radius:6px;max-width:640px;margin:0 auto;
+  padding:40px 32px;text-align:center;box-shadow:var(--shadow);border:12px double var(--gold)}
+.cert .c-kicker{font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;font-weight:800;color:#8F6416;font-family:'Marcellus',serif}
+.cert h3{font-family:'Marcellus',serif;font-size:2rem;margin:10px 0 2px}
+.cert .c-name{font-family:'Marcellus',serif;font-size:1.65rem;font-style:italic;color:#A0522D;margin:14px 0 6px}
+.cert p{color:#3E5049;font-size:.92rem;line-height:1.6}
+.cert .c-stats{display:flex;justify-content:center;gap:22px;margin:16px 0;font-weight:800;color:#5C6E66;font-size:.9rem;flex-wrap:wrap}
+.cert .c-date{font-size:.8rem;color:#7C8E86;margin-top:10px}
+.modal{position:fixed;inset:0;background:rgba(6,18,16,.8);backdrop-filter:blur(4px);z-index:100;
+  display:grid;place-items:center;padding:18px;animation:screenin .25s}
+.modal-box{background:var(--chalk);color:var(--ink);border-radius:18px;max-width:600px;width:100%;
+  max-height:84vh;overflow:auto;padding:24px;box-shadow:var(--shadow)}
+.modal-box h3{font-size:1.5rem;margin-bottom:12px}
+.modal-box p{font-size:.93rem;line-height:1.65;color:#3E5049;margin-bottom:10px}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.badge{background:#fff;border:2px solid #DCE4DA;border-radius:14px;padding:12px 10px;text-align:center}
+.badge.locked{opacity:.4;filter:grayscale(1)}
+.badge .b-emoji{font-size:1.7rem}
+.badge .b-name{font-weight:800;font-size:.8rem;margin-top:4px}
+.badge .b-desc{font-size:.68rem;color:#7C8E86;margin-top:2px;line-height:1.35}
+.modal-close{margin-top:16px;width:100%}
+#toasts{position:fixed;top:64px;right:14px;z-index:120;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--chalk);color:var(--ink);border-radius:14px;padding:12px 16px;font-weight:800;
+  box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;max-width:300px;
+  border-left:6px solid var(--gold);animation:toastin .4s cubic-bezier(.34,1.56,.64,1)}
+.toast .t-sub{font-weight:600;font-size:.78rem;color:#7C8E86;display:block}
+@keyframes toastin{from{transform:translateX(120%);opacity:0}to{transform:none;opacity:1}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+
+/* credit footer */
+#credit{position:fixed;left:0;right:0;bottom:0;z-index:40;text-align:center;
+  padding:8px 12px;font-size:.74rem;font-weight:700;color:#9FB8AE;
+  background:rgba(11,30,27,.88);backdrop-filter:blur(8px);
+  border-top:1px solid rgba(217,164,65,.28);}
+#credit a{color:var(--gold2);font-weight:800;text-decoration:none;
+  border-bottom:1.5px dotted var(--gold2);transition:color .15s;}
+#credit a:hover{color:var(--terra);border-bottom-color:var(--terra);}
+
+@media print{
+  body{background:#fff}
+  body *{visibility:hidden}
+  #print-zone,#print-zone *{visibility:visible}
+  #print-zone{position:absolute;inset:0;padding:24px;color:#000}
+  #print-zone .cert{box-shadow:none}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .mote{display:none}
+}
+</style>
+</head>
+<body>
+
+<header id="hud">
+  <button class="iconbtn" id="btn-home" title="Back to the board">🏛️</button>
+  <div class="pill">⭐ <span class="num" id="hud-score">0</span></div>
+  <div class="pill">🔥 <span class="num" id="hud-streak">0</span></div>
+  <div id="xpwrap">
+    <div id="xplabel">Substitute Questioner</div>
+    <div id="xpbar"><div id="xpfill"></div></div>
+  </div>
+  <button class="iconbtn" id="btn-wreath" title="Your laurel wreath">🏵️</button>
+  <button class="iconbtn" id="btn-badges" title="Badges">🏅</button>
+  <button class="iconbtn" id="btn-info" title="About this game">ℹ️</button>
+  <button class="iconbtn" id="btn-sound" title="Sound on/off">🔊</button>
+</header>
+
+<!-- SPLASH -->
+<section class="screen" id="sc-splash">
+  <span class="kicker">For K–12 Teachers · Every Subject</span>
+  <h1>The Socratic <em>Staffroom</em></h1>
+  <p class="tagline">Your students already use AI. This game trains the one move that matters:
+    answering their AI claims not with lectures or bans — but with the <b>right next question</b>.
+    Eight subjects. Six Socratic question types. One growing laurel wreath.</p>
+  <p class="motto">"The unexamined chatbot is not worth trusting." — Socrates, probably</p>
+  <div id="minerva-splash"></div>
+  <div class="namebox">
+    <input id="nameinput" maxlength="22" placeholder="Your name (e.g. Ms. Rivera)" autocomplete="off">
+    <button class="btn btn-gold" id="btn-start">🔔 Ring the bell &amp; begin</button>
+  </div>
+  <p class="smallnote">No accounts. Nothing you type leaves this device.</p>
+</section>
+
+<!-- CHALKBOARD HUB -->
+<section class="screen hidden" id="sc-hub">
+  <div class="hub-head">
+    <h2>The Department Board</h2>
+    <p class="hub-sub">Pick a subject. In each round a student makes a claim about AI —
+      choose the <b>question</b> a Socratic teacher would ask next. Correct questions grow
+      your laurel wreath, one question type at a time.</p>
+  </div>
+  <div class="boardframe"><div class="board">
+    <div class="board-title" id="board-owner">Faculty of Inquiry</div>
+    <div class="board-under"></div>
+    <div class="crests" id="crests"></div>
+    <div class="board-prompts">
+      <div class="bp-title">✏️ Seminar openers you have earned</div>
+      <div class="bp-list" id="bp-list"></div>
+    </div>
+  </div></div>
+  <div class="wreath-wrap">
+    <div class="wreath-svg" id="wreath-hub"></div>
+    <div class="wreath-label"><b>The Laurel Wreath.</b> Six leaves for six Socratic question
+      types — clarify, assumptions, evidence, viewpoints, implications, and questioning the
+      question. Answer with a type 4 times to earn its leaf.</div>
+  </div>
+  <div class="hub-actions">
+    <button class="btn btn-terra hidden" id="btn-cert">🎓 Claim your certificate</button>
+  </div>
+</section>
+
+<!-- MISSION INTRO -->
+<section class="screen hidden" id="sc-intro">
+  <div class="parchment intro-card">
+    <div id="minerva-intro"></div>
+    <span class="sub-tag" id="intro-tag"></span>
+    <h2 id="intro-title"></h2>
+    <p id="intro-text"></p>
+    <div style="margin-top:20px">
+      <button class="btn btn-gold" id="btn-play">Enter the classroom →</button>
+    </div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section class="screen hidden" id="sc-game">
+  <div class="gametop">
+    <button class="iconbtn" id="btn-quit" title="Back to the board">🏛️</button>
+    <span class="m-label" id="game-label"></span>
+    <div class="dots" id="dots"></div>
+  </div>
+  <div class="parchment">
+    <span class="student-tag">🎒 A student says…</span>
+    <div class="q-text" id="q-text"></div>
+    <div class="ask-label">What do you ask next?</div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback">
+      <div class="verdict" id="verdict"></div>
+      <div class="qtype" id="qtype"></div>
+      <p class="why" id="why"></p>
+      <div class="tip" id="tip"></div>
+    </div>
+  </div>
+  <div class="game-actions">
+    <button class="btn btn-gold hidden" id="btn-next">Next →</button>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="screen hidden" id="sc-results">
+  <div id="minerva-results"></div>
+  <div class="stars-row" id="stars-row"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+  <div class="result-praise" id="result-praise"></div>
+  <div class="statgrid">
+    <div class="stat"><div class="v" id="r-correct">0</div><div class="l">Best questions</div></div>
+    <div class="stat"><div class="v" id="r-streak">0</div><div class="l">Best streak</div></div>
+    <div class="stat"><div class="v" id="r-points">0</div><div class="l">Points</div></div>
+  </div>
+  <div class="hub-actions">
+    <button class="btn btn-ghost" id="btn-replay">↻ Re-teach the lesson</button>
+    <button class="btn btn-gold" id="btn-tohub">🏛️ Back to the board</button>
+  </div>
+</section>
+
+<!-- CERTIFICATE -->
+<section class="screen hidden" id="sc-cert">
+  <h2>Class dismissed 🎓</h2>
+  <div id="print-zone"><div class="cert">
+    <div class="c-kicker">The Socratic Staffroom · Faculty Edition</div>
+    <h3>Certificate of Socratic AI Facilitation</h3>
+    <p>Be it known throughout the agora that</p>
+    <div class="c-name" id="cert-name">A Teacher</div>
+    <p>faced students' AI claims across all eight subjects and answered every one of them
+      the Socratic way — with a better question. Complexity was demonstrated, assumptions
+      were probed and not a single lecture was delivered.</p>
+    <div class="c-stats">
+      <span id="cert-stars">⭐ 0/24</span>
+      <span id="cert-leaves">🏵️ 0/6 leaves</span>
+      <span id="cert-badges">🏅 0</span>
+    </div>
+    <p><b>Tomorrow's assignment:</b> open one class with a seminar prompt from your board.</p>
+    <div class="c-date" id="cert-date"></div>
+  </div></div>
+  <div class="hub-actions">
+    <button class="btn btn-ghost" id="btn-cert-back">← Back</button>
+    <button class="btn btn-gold" id="btn-cert-print">🖨️ Print</button>
+  </div>
+</section>
+
+<div id="toasts"></div>
+<canvas id="confetti"></canvas>
+
+<!-- WREATH MODAL -->
+<div class="modal hidden" id="modal-wreath">
+  <div class="modal-box" style="text-align:center">
+    <h3>🏵️ Your Laurel Wreath</h3>
+    <div id="wreath-big" style="display:flex;justify-content:center"></div>
+    <div id="wreath-progress" style="text-align:left;margin-top:10px"></div>
+    <button class="btn btn-gold modal-close" data-close="modal-wreath">Done</button>
+  </div>
+</div>
+
+<!-- BADGES MODAL -->
+<div class="modal hidden" id="modal-badges">
+  <div class="modal-box">
+    <h3>🏅 Faculty honours</h3>
+    <div class="badge-grid" id="badge-grid"></div>
+    <button class="btn btn-gold modal-close" data-close="modal-badges">Done</button>
+  </div>
+</div>
+
+<!-- INFO MODAL -->
+<div class="modal hidden" id="modal-info">
+  <div class="modal-box">
+    <h3>ℹ️ About The Socratic Staffroom</h3>
+    <p>The Socratic method is a shared dialogue in which the teacher leads with probing,
+      open-ended questions that explore the beliefs and assumptions beneath a student's claims —
+      demonstrating complexity and uncertainty rather than handing out facts, in a spirit of
+      productive discomfort, never intimidation.</p>
+    <p>That is exactly the skill AI literacy demands. When a student says "the AI said it, so
+      it's true," a rule or a lecture ends the thinking; a good question restarts it. Every round
+      here practices choosing that question, using six classic Socratic question types:
+      <b>clarification, probing assumptions, probing evidence, exploring viewpoints, tracing
+      implications and questioning the question itself.</b></p>
+    <p>Wrong options in this game are usually one of two tempting reflexes: giving the answer,
+      or banning the tool. Neither builds a critical thinker. The scenarios span English, History,
+      Math, Foreign Languages, Sports, Music, Science and the Humanities, so every department
+      can bring AI literacy into its own classroom conversations.</p>
+    <p>Nothing is collected or transmitted: your name, score, wreath and badges live only in this
+      browser on this device.</p>
+    <button class="btn btn-gold modal-close" data-close="modal-info">Got it</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- SOUND (synthesized: chalk, lyre, school bell) ---------------- */
+const Sound = (() => {
+  let ctx = null;
+  const ac = () => { if(!ctx){ const A = window.AudioContext || window.webkitAudioContext; if(A) ctx = new A(); } if(ctx && ctx.state==='suspended') ctx.resume(); return ctx; };
+  function tone(freq, t0, dur, type='sine', vol=0.15){
+    const c = ac(); if(!c || S.muted) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, c.currentTime + t0);
+    g.gain.linearRampToValueAtTime(vol, c.currentTime + t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + t0 + dur);
+    o.connect(g).connect(c.destination);
+    o.start(c.currentTime + t0); o.stop(c.currentTime + t0 + dur + 0.05);
+  }
+  function chalk(t0=0, dur=0.07, vol=0.06){
+    const c = ac(); if(!c || S.muted) return;
+    const len = Math.floor(c.sampleRate * dur);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const bp = c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value = 2600; bp.Q.value = 1.2;
+    const g = c.createGain(); g.gain.value = vol;
+    src.connect(bp).connect(g).connect(c.destination);
+    src.start(c.currentTime + t0);
+  }
+  function bellStrike(t0, vol=0.14){
+    /* school bell: bright partials with fast shimmer */
+    [1568, 1976, 2637].forEach((f,i)=> tone(f, t0, .5 - i*.08, 'sine', vol*(1 - i*.3)));
+  }
+  return {
+    click(){ chalk(0, .06, .07); },
+    flip(){ chalk(0, .05, .05); chalk(.06, .08, .06); },
+    correct(){ [523,659,784].forEach((f,i)=>tone(f, i*.09, .32, 'triangle', .13)); },
+    wrong(){ tone(210, 0, .3, 'sine', .12); tone(170, .11, .3, 'sine', .1); },
+    star(){ tone(880, 0, .2, 'sine', .13); tone(1174, .1, .3, 'sine', .11); },
+    leaf(){ [784,1046,1318].forEach((f,i)=>tone(f, i*.07, .25, 'sine', .11)); },
+    badge(){ [659,784,988].forEach((f,i)=>tone(f, i*.08, .3, 'triangle', .11)); },
+    bell(){ bellStrike(0); bellStrike(.35); bellStrike(.7, .1); },
+    fanfare(){ [523,659,784,1046,784,1046].forEach((f,i)=>tone(f, i*.12, .34, 'triangle', .13)); }
+  };
+})();
+
+/* ---------------- CONFETTI (chalk-dust palette) ---------------- */
+const Confetti = (() => {
+  const cv = $('confetti'), cx = cv.getContext('2d');
+  let parts = [], raf = null;
+  function size(){ cv.width = innerWidth; cv.height = innerHeight; }
+  addEventListener('resize', size); size();
+  const COLORS = ['#D9A441','#F7F2E4','#4E93A8','#C96F4A','#8FBF8F','#F2C879'];
+  function burst(x, y, n=24){
+    if(REDUCED) return;
+    for(let i=0;i<n;i++){
+      parts.push({x, y, vx:(Math.random()-.5)*9, vy:-Math.random()*8-3,
+        g:.3, s:Math.random()*7+4, r:Math.random()*Math.PI,
+        vr:(Math.random()-.5)*.3, c:COLORS[(Math.random()*COLORS.length)|0], life:70+Math.random()*30});
+    }
+    if(!raf) loop();
+  }
+  function loop(){
+    raf = requestAnimationFrame(loop);
+    cx.clearRect(0,0,cv.width,cv.height);
+    parts = parts.filter(p => p.life-- > 0);
+    if(!parts.length){ cancelAnimationFrame(raf); raf = null; return; }
+    for(const p of parts){
+      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.r += p.vr;
+      cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r);
+      cx.fillStyle = p.c; cx.globalAlpha = Math.min(1, p.life/40);
+      cx.fillRect(-p.s/2, -p.s/2, p.s, p.s*0.6);
+      cx.restore();
+    }
+  }
+  return { burst, center(n=60){ burst(innerWidth/2, innerHeight*0.35, n); } };
+})();
+
+/* ---------------- MINERVA THE OWL ---------------- */
+function minervaSVG(mood='happy', w=130){
+  const eyes = {
+    happy:'<circle cx="52" cy="58" r="13" fill="#F7F2E4"/><circle cx="84" cy="58" r="13" fill="#F7F2E4"/><circle cx="54" cy="60" r="6" fill="#22332F"/><circle cx="82" cy="60" r="6" fill="#22332F"/>',
+    excited:'<circle cx="52" cy="58" r="14" fill="#F7F2E4"/><circle cx="84" cy="58" r="14" fill="#F7F2E4"/><circle cx="52" cy="58" r="7.5" fill="#22332F"/><circle cx="84" cy="58" r="7.5" fill="#22332F"/><circle cx="55" cy="55" r="2.5" fill="#fff"/><circle cx="87" cy="55" r="2.5" fill="#fff"/>',
+    thinking:'<circle cx="52" cy="58" r="13" fill="#F7F2E4"/><circle cx="84" cy="58" r="13" fill="#F7F2E4"/><circle cx="56" cy="55" r="6" fill="#22332F"/><circle cx="88" cy="55" r="6" fill="#22332F"/><circle cx="106" cy="34" r="4" fill="#F7F2E4" opacity=".8"/><circle cx="116" cy="22" r="6" fill="#F7F2E4" opacity=".8"/>',
+    oops:'<path d="M42 54 l16 8 M58 54 l-16 8" stroke="#F7F2E4" stroke-width="4" stroke-linecap="round"/><path d="M78 54 l16 8 M94 54 l-16 8" stroke="#F7F2E4" stroke-width="4" stroke-linecap="round"/>'
+  }[mood] || '';
+  const beak = mood==='oops' ? '<ellipse cx="68" cy="76" rx="6" ry="7" fill="#D9A441"/>' : '<path d="M68 70 l-7 8 q7 6 14 0 z" fill="#D9A441"/>';
+  return `<svg viewBox="0 0 140 135" width="${w}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minerva the owl, feeling ${mood}">
+    <path d="M30 26 q-6 -14 4 -18 q6 8 8 14 M106 26 q6 -14 -4 -18 q-6 8 -8 14" fill="#3E5F58"/>
+    <ellipse cx="68" cy="70" rx="44" ry="48" fill="#3E5F58"/>
+    <path d="M34 84 q10 22 34 22 q24 0 34 -22 q-4 30 -34 30 q-30 0 -34 -30" fill="#2C4841"/>
+    <path d="M40 62 q28 -20 56 0 q-6 -26 -28 -26 q-22 0 -28 26" fill="#2C4841"/>
+    ${eyes}${beak}
+    <path d="M46 96 q4 6 8 0 M62 100 q4 6 8 0 M78 96 q4 6 8 0" stroke="#22332F" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M20 60 q-10 14 2 24 M116 60 q10 14 -2 24" stroke="#2C4841" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <path d="M52 120 l0 8 M60 120 l0 8 M76 120 l0 8 M84 120 l0 8" stroke="#D9A441" stroke-width="4" stroke-linecap="round"/>
+    <path d="M104 20 q8 -6 14 0 q-6 4 -14 0" fill="#8FBF8F"/>
+  </svg>`;
+}
+
+/* ---------------- LAUREL WREATH ---------------- */
+function wreathSVG(lit, w=150){
+  /* lit: array of 6 booleans, one per question type */
+  let leaves = '';
+  const L = 6, per = [];
+  for(let side=0; side<2; side++){
+    for(let i=0;i<3;i++){
+      const idx = side*3 + i;
+      const ang = side===0 ? (200 + i*32) : (340 - i*32);
+      const rad = ang * Math.PI/180;
+      const cx = 75 + Math.cos(rad)*46, cy = 78 + Math.sin(rad)*46;
+      const rot = ang + (side===0 ? 90 : -90);
+      per.push({idx, cx, cy, rot});
+    }
+  }
+  for(const p of per){
+    const on = lit[p.idx];
+    leaves += `<g transform="translate(${p.cx.toFixed(1)},${p.cy.toFixed(1)}) rotate(${p.rot.toFixed(0)})">
+      <path class="leaf ${on?'lit':''}" d="M0 -14 Q9 0 0 14 Q-9 0 0 -14" fill="${on ? '#D9A441' : 'rgba(247,242,228,.18)'}" stroke="${on ? '#F2C879' : 'rgba(247,242,228,.35)'}" stroke-width="1.5"/>
+    </g>`;
+  }
+  const done = lit.every(Boolean);
+  return `<svg viewBox="0 0 150 150" width="${w}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Laurel wreath, ${lit.filter(Boolean).length} of 6 leaves earned">
+    <path d="M28 108 Q14 78 30 50" stroke="#8FBF8F" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M122 108 Q136 78 120 50" stroke="#8FBF8F" stroke-width="4" fill="none" stroke-linecap="round"/>
+    ${leaves}
+    <text x="75" y="84" text-anchor="middle" font-size="34">${done ? '🏆' : '🦉'}</text>
+  </svg>`;
+}
+
+/* ---------------- CONTENT ---------------- */
+const QTYPES = {
+  clarify: {name:'Clarification', e:'🔍', hint:'“What do we mean by…?”'},
+  assume:  {name:'Probing assumptions', e:'🧱', hint:'“What are we taking for granted?”'},
+  evidence:{name:'Probing evidence', e:'⚖️', hint:'“How do we know?”'},
+  view:    {name:'Viewpoints', e:'👥', hint:'“How would someone else see it?”'},
+  imply:   {name:'Implications', e:'➡️', hint:'“If that is true, what follows?”'},
+  meta:    {name:'Questioning the question', e:'🌀', hint:'“Why this question at all?”'}
+};
+const LEVELS = ['Substitute Questioner','Discussion Starter','Facilitator','Dialectician','Socratic Sage'];
+const XP_PER_LEVEL = 130;
+const PRAISE = ['A question worthy of the agora!','Socrates nods approvingly.','That reopens the thinking. Well asked.','Productive discomfort, delivered kindly.','The dialogue lives on!','You demonstrated complexity, not certainty.','Chalk one up for inquiry.','Your students just thought harder.'];
+const ENCOURAGE = ['Tempting — but that closes the dialogue.','That gives the answer; a question builds the thinker.','A ban ends the thinking. A question restarts it.','Close! Look for the option that probes, not tells.','Even Socrates drank hemlock. Try the next one.'];
+
+const SUBJECTS = [
+{ id:'english', emoji:'📚', name:'English', badge:'english',
+  intro:'Essays, chatbots and the eternal question of what counts as one\'s own words. Your English students have opinions about AI. Meet each claim with a question.',
+  items:[
+   {q:'AI wrote my conclusion, and honestly it\'s better than mine.', t:'clarify',
+    c:['What do you mean by "better"? Let\'s name exactly what makes a conclusion strong.','That\'s plagiarism. Delete it and start over.','If it\'s better, use it — that\'s what tools are for.'], a:0,
+    why:'A clarification question makes the student define their own standard of good writing — which is the lesson. Accusation or approval both end the thinking.',
+    tip:'Put an AI paragraph and a student paragraph side by side. Class rule: five questions about each before anyone says which is "better."'},
+   {q:'AI can\'t be creative. It just copies stuff.', t:'assume',
+    c:['Correct. Machines only copy; humans create.','What are we assuming "creative" means? Where do human writers get their material?','Actually AI is very creative — look at what it can generate.'], a:1,
+    why:'The claim hides a definition of creativity nobody has examined. Probing the assumption opens a real literary debate — influence, imitation and originality — instead of settling it by decree.',
+    tip:'Read T.S. Eliot\'s line that immature poets imitate while mature poets steal — then ask where a language model fits.'},
+   {q:'I asked the AI for a summary of the novel, so I know what happens now.', t:'evidence',
+    c:['Summaries are no substitute for reading. Zero for today.','That\'s fine — summaries are how professionals read too.','How could we check the summary against the book itself? Pick one claim and verify it.'], a:2,
+    why:'Verification is a transferable skill. AI summaries of novels routinely flatten or invent plot points — letting the student catch one teaches more than a penalty.',
+    tip:'Give groups an AI summary with three planted errors. First team to find all three by citing page numbers wins.'},
+   {q:'Using AI on essays is cheating, period. My friend got caught.', t:'view',
+    c:['How might a student with dyslexia see this? A novelist using it to outline? Where would each draw the line?','You\'re right — any AI use is academic dishonesty.','Nobody gets caught if they\'re careful about it.'], a:0,
+    why:'A viewpoints question turns a verdict into an inquiry about purposes and contexts — exactly where real academic-integrity policy lives.',
+    tip:'Run a four-corners debate: brainstorming, outlining, editing, drafting. Students stand where they think "help" becomes "cheating" — then defend the line.'},
+   {q:'If AI can write anything, there\'s no point learning to write.', t:'imply',
+    c:['There will always be a point. Writing builds character.','If nobody learned to write, who could judge whether the AI\'s writing is any good? What follows from that?','You may be right — focus on subjects AI can\'t do.'], a:1,
+    why:'Tracing the implication exposes the paradox: evaluating machine prose requires exactly the skill the student wants to skip. The conclusion undermines itself — let them discover that.',
+    tip:'Have students grade three AI drafts with a rubric. They will discover they cannot rank writing without knowing writing.'},
+   {q:'Why do you keep asking what WE think about AI instead of just telling us the rules?', t:'meta',
+    c:['Because the syllabus requires class discussion.','Fine — here are the rules, write them down.','Wonderful question. Why do you suppose I\'d rather you reason it out than recite my rules?'], a:2,
+    why:'The student has questioned the method itself — the most Socratic moment possible. Honouring it out loud teaches why inquiry beats compliance.',
+    tip:'Answer meta-questions with delight, never defensiveness. "Why are we doing this?" is the beginning of thinking, not an act of rebellion.'}
+  ]},
+{ id:'history', emoji:'🏺', name:'History', badge:'history',
+  intro:'Deepfakes, invented quotes and suspiciously tidy summaries. History class is where source criticism was born — and AI just made it urgent again.',
+  items:[
+   {q:'Look at this photo of Abraham Lincoln the AI showed me. It looks totally real.', t:'clarify',
+    c:['It\'s fake. AI images are never real.','What do we mean by "real"? What makes any photograph a trustworthy source?','If it looks real, historians would probably accept it.'], a:1,
+    why:'"Real" is doing a lot of work in that sentence. Clarifying it turns a gullibility moment into a lesson on provenance — the historian\'s core question long before AI existed.',
+    tip:'Show a real archival photo and an AI image side by side. Ask what evidence — not what appearance — could tell them apart.'},
+   {q:'The AI summary says the war had one main cause, so that\'s the answer.', t:'assume',
+    c:['What is the AI assuming when it compresses a war into one cause? What did we say about single-cause stories?','Wars do usually have one main cause, so that\'s fine.','Never trust AI summaries of history.'], a:0,
+    why:'The hidden assumption — that history compresses neatly — is the exact fallacy historians train against. The AI merely made it visible enough to interrogate.',
+    tip:'Assign: "Ask a chatbot for THE cause of a war we studied. Then write the paragraph it should have written instead."'},
+   {q:'The chatbot gave me a perfect Churchill quote for my essay.', t:'evidence',
+    c:['How would a historian verify a quote? Where could we trace this one to a primary source?','Churchill said so many things, it\'s probably fine.','Never use quotes from chatbots in essays.'], a:0,
+    why:'AI systems are famous for fluent, confident, invented quotations. Tracing one to a primary source — or failing to — is a complete lesson in evidence.',
+    tip:'The "quote hunt": everyone gets an AI-generated quotation. Half are genuine. Find out which, using only checkable sources.'},
+   {q:'AI gives you the objective version of history. No human bias.', t:'view',
+    c:['True — machines don\'t take sides.','AI is actually more biased than people.','Whose voices wrote the sources the AI learned from? Whose perspectives might be missing entirely?'], a:2,
+    why:'The viewpoints question converts "objectivity" into the real historiographic issue: training data is an archive, and archives have authors, gaps and power.',
+    tip:'Ask a chatbot to describe the same event "as a general," "as a farmer whose land it crossed," and "as a textbook." Compare what each version omits.'},
+   {q:'Deepfakes of historical figures are just memes. They\'re funny.', t:'imply',
+    c:['They\'re disrespectful and shouldn\'t be shared.','If fabricated footage of the past spreads freely, what happens to how the next generation learns what actually happened?','They are funny — history should lighten up.'], a:1,
+    why:'Tracing consequences moves the student from "is it funny" to "what does a shared record of the past depend on" — without moralizing at them.',
+    tip:'Connect to precedent: doctored photographs under Stalin. The technology is new; the stakes are ancient.'},
+   {q:'Why does it even matter if the AI made up a citation? My essay reads fine.', t:'meta',
+    c:['Because fabricating citations is an automatic zero.','It probably doesn\'t matter for a school essay, honestly.','Why do you think historians invented citations in the first place? What breaks when they\'re fake?'], a:2,
+    why:'The student has accidentally asked THE question of the discipline. Answer it with a question and they derive the whole apparatus of historical trust themselves.',
+    tip:'Show how one fabricated footnote, cited by others, propagates. History is a chain of custody — let them break one link and watch.'}
+  ]},
+{ id:'math', emoji:'📐', name:'Math', badge:'math',
+  intro:'The AI shows its steps, sounds certain and is sometimes completely wrong. Perfect conditions for teaching what proof actually means.',
+  items:[
+   {q:'The AI solved my equation, so I\'m done.', t:'clarify',
+    c:['Copying a solution isn\'t solving. Redo it yourself.','Walk me through it — what does "solved" mean here? Can you explain each step it took?','Good use of resources. Move on to the next one.'], a:1,
+    why:'"Solved" is ambiguous between "an answer exists" and "I understand why." The clarification question makes the student locate themselves honestly on that line.',
+    tip:'New class norm: an answer counts when you can defend it at the board without the screen. AI allowed; understanding mandatory.'},
+   {q:'Calculators are AI too, right? Same thing basically.', t:'assume',
+    c:['What are we assuming "AI" means? What\'s different between following fixed rules and predicting from patterns?','Yes — anything electronic that does math is AI.','No, and it\'s not important to know the difference.'], a:0,
+    why:'The buried assumption — that all computation is alike — is the single most common AI misconception. A calculator executes guaranteed rules; a language model predicts likely text. The distinction IS the literacy.',
+    tip:'Demo: ask a calculator 17×23, then ask a chatbot to multiply two 6-digit numbers and check it. Discuss why one can\'t be wrong and one can.'},
+   {q:'The AI\'s answer must be right — it showed all its steps.', t:'evidence',
+    c:['Showing steps proves nothing. Never trust it.','True, steps are how you know it\'s correct.','How could we verify? Let\'s substitute the answer back in, or test a case small enough to check by hand.'], a:2,
+    why:'Confident, well-formatted, wrong solutions are a signature AI failure. Verification by substitution or small cases is real mathematical practice — and now it has a daily use.',
+    tip:'"Grade the robot" Fridays: the class receives an AI solution and must certify or refute it with a check the AI didn\'t do.'},
+   {q:'Why learn math at all if AI can do it?', t:'view',
+    c:['Because it\'s on the state test, that\'s why.','How would an engineer answer that? A nurse double-checking an AI\'s dosage calculation? A voter reading statistics?','Honestly, most people never use math after school.'], a:1,
+    why:'Rotating through real perspectives lets students discover that mathematical judgment — knowing when a number is plausible — matters more, not less, when machines produce the numbers.',
+    tip:'Invite students to interview one adult about a time they had to know a computed answer was wrong. Share the stories.'},
+   {q:'I\'ll just trust the AI on homework. It\'s right most of the time.', t:'imply',
+    c:['"Most of the time" — interesting. If you can\'t check its work, what happens on the day it\'s wrong and the stakes are real?','That\'s efficient time management, honestly.','Then I\'ll have to design AI-proof homework.'], a:0,
+    why:'The implication question makes "most of the time" collide with reality: unverifiable trust is fine until it isn\'t. Students reach the conclusion without a lecture on integrity.',
+    tip:'Tell the story of a real automation failure caused by an unchecked computed value — then ask what the checker would have needed to know.'},
+   {q:'Wait, the AI got my math problem WRONG? It\'s a computer!', t:'meta',
+    c:['Computers make mistakes sometimes. Moving on.','What a great surprise to sit with. What does it tell us about what this kind of "computer" actually does — compute, or predict?','It probably wasn\'t wrong. Check your typing.'], a:1,
+    why:'The student\'s astonishment is itself the teachable object. Questioning the surprise reveals their mental model — "computer = calculator" — and lets them repair it themselves.',
+    tip:'Keep a class "AI blooper board." Every caught error gets posted with the student\'s explanation of why the model failed.'}
+  ]},
+{ id:'lang', emoji:'🌍', name:'Foreign Languages', badge:'lang',
+  intro:'"The app translates everything" — the sentence every language teacher hears weekly. Time to question what translation actually carries.',
+  items:[
+   {q:'AI translates everything instantly. Why are we still learning Spanish?', t:'clarify',
+    c:['Because it\'s a graduation requirement.','What do we mean by "translate"? What\'s inside a conversation besides the words?','You\'re right that translation tech is amazing — it may replace classes someday.'], a:1,
+    why:'Clarifying "translate" surfaces everything the app can\'t carry — timing, warmth, humour, respect, belonging. The student answers their own question by unpacking one word.',
+    tip:'Play a clip of two friends bantering. Ask the class to list what an instant translator would deliver — and what would arrive dead.'},
+   {q:'The translation app is basically always accurate.', t:'assume',
+    c:['Apps are unreliable. Use the dictionary.','For simple sentences, sure — accuracy is solved.','What are we assuming meaning is — words in a row, or context and culture? Feed it a joke and let\'s see.'], a:0,
+    why:'The assumption is that meaning lives in words alone. Idioms, honorifics and humour break that assumption fast — and breaking it yourself beats being told.',
+    tip:'The idiom gauntlet: each student feeds the app one idiom, back-translates it and performs the wreckage for the class.'},
+   {q:'The AI told me my sentence was correct, so it\'s correct.', t:'evidence',
+    c:['AI grammar checks are usually wrong. Ignore them.','How could we test it — back-translate it, check the textbook rule, or try it on a native speaker?','If the AI approved it, count it as correct.'], a:1,
+    why:'Triangulating sources — rule, reversal, human — is the evidence habit that transfers far beyond grammar. One confirmation is not verification.',
+    tip:'Teach the back-translation trick explicitly: translate, reverse, compare. Divergence is a red flag students can see instantly.'},
+   {q:'Everyone should just speak English and let AI translate the rest.', t:'view',
+    c:['How might someone whose language barely exists in AI training data see that plan? What happens to what their language carries?','That is where the world is heading, efficient or not.','English speakers would love that, so it makes sense.'], a:0,
+    why:'The viewpoints question introduces linguistic equity: AI serves some languages lavishly and others barely at all. Whose voices get infrastructure is a question technology can\'t answer.',
+    tip:'Have students look up how many of the world\'s ~7,000 languages their favourite app supports. The gap is the discussion.'},
+   {q:'If translation is instant, small languages will just die out. Oh well.', t:'imply',
+    c:['Languages have always died. It\'s natural.','If a language fades, what goes with it — what do we lose that was never just vocabulary?','Technology will preserve all languages automatically.'], a:1,
+    why:'Following the implication turns a shrug into an inventory: songs, jokes, medicine, ways of seeing. Students discover the stakes by listing them.',
+    tip:'Pair with a story of language revitalization — and ask whether AI could be flipped into a tool FOR small languages rather than against them.'},
+   {q:'Why do you make us speak without the app? It feels harder for no reason.', t:'meta',
+    c:['Because struggle builds character, that\'s why.','You may use the app whenever you like, actually.','Why do you think I want you to struggle a little before reaching for the tool? What might the struggle be for?'], a:2,
+    why:'The student is questioning the pedagogy — invite them inside it. Productive struggle is easier to accept when you\'ve reasoned out its purpose yourself.',
+    tip:'Name the principle openly: the app is a bridge, not a destination. Then let students decide together when bridge-use is smart.'}
+  ]},
+{ id:'sports', emoji:'🏅', name:'Sports & PE', badge:'sports',
+  intro:'Form-analysis apps, AI rankings, viral robo-workouts. The gym is full of algorithms now — coach the thinking, not just the body.',
+  items:[
+   {q:'The AI app says my running form is wrong.', t:'clarify',
+    c:['Apps don\'t know anything about running. Ignore it.','What does the app mean by "wrong"? What exactly is it measuring — and what can\'t it see?','If the app says so, fix your form.'], a:1,
+    why:'Clarifying "wrong" teaches sensor literacy: the app measures angles, not ankles that ache or bodies that differ. Knowing what a metric captures is the whole skill.',
+    tip:'Film two runners with different but efficient styles. Let the app judge both, then discuss what "correct form" even means across bodies.'},
+   {q:'The AI ranks players, so the rankings must be fair.', t:'assume',
+    c:['What is the ranking assuming matters? What can\'t the sensors see — court vision, courage, making teammates better?','Numbers don\'t lie. Rankings are rankings.','Rankings are always rigged, AI or not.'], a:0,
+    why:'Every metric encodes a theory of what counts. Probing that assumption is data literacy disguised as a locker-room argument — the best kind.',
+    tip:'Have the team design their own "greatness metric" for a sport. Watch them fight over what to include. That fight is the lesson.'},
+   {q:'This AI workout plan has ten million views. It must work.', t:'evidence',
+    c:['Viral means popular, not proven. Delete the app.','How would we test whether it works — and works for YOU? What does evidence look like in training?','Ten million people can\'t be wrong.'], a:1,
+    why:'Popularity-as-proof is the fallacy; personal baselines, progression and recovery are the evidence. Athletes who learn to test claims stop getting hurt by trends.',
+    tip:'Run a two-week mini-study: baseline test, protocol, retest. Let students experience what evidence costs — and why it beats views.'},
+   {q:'AI referees would end all the bad calls. Just automate it.', t:'view',
+    c:['Refs are part of the game\'s tradition. Never.','Obviously — machines are more accurate than refs.','How would a player feel about a call no one can explain? A ref working with the system? A fan in the cheap seats?'], a:2,
+    why:'Rotating perspectives surfaces the real design question — accuracy versus explainability versus the human texture of the game — which is the same debate every AI deployment faces.',
+    tip:'Watch one famous disputed call. Vote: human ref, AI ref, or human-with-AI? Require every vote to name its trade-off.'},
+   {q:'Athletes should let AI track everything — sleep, food, heart rate, all of it.', t:'imply',
+    c:['If every heartbeat is data, what follows for your privacy — and for playing because it\'s fun?','Total tracking is the future. Get used to it.','Tracking is cheating. Real athletes go by feel.'], a:0,
+    why:'The implication question weighs optimization against autonomy and joy — a trade-off students will meet in every wearable, app and job for the rest of their lives.',
+    tip:'Ask athletes to list what they\'d want their own coach to see — and what they wouldn\'t. The line they draw is a privacy policy.'},
+   {q:'Coach, why ask us? Just tell us the play.', t:'meta',
+    c:['Why do you think I want you reading the field yourselves instead of running a script? What happens when the script breaks?','Fine. Play 42, on my whistle.','Because questioning is on the PE curriculum now.'], a:0,
+    why:'Game intelligence IS the answer to the meta-question: plays fail, and only thinkers adapt. Let the team derive why coaches ask instead of dictate.',
+    tip:'After scrimmages, run two-minute "why" huddles: players must explain one decision. Decision talk transfers straight to AI talk.'}
+  ]},
+{ id:'music', emoji:'🎵', name:'Music', badge:'music',
+  intro:'A model can generate a song in seconds — trained on a million human ones. The music room just became the best ethics classroom in school.',
+  items:[
+   {q:'The AI made a whole song in ten seconds. It\'s music, same as ours.', t:'clarify',
+    c:['What do we mean by "music" — organized sound, or something someone meant to say? Does it matter which?','It\'s not music. Music requires a soul.','Correct — sound is sound, the source is irrelevant.'], a:0,
+    why:'Clarifying "music" opens the oldest aesthetics question with brand-new stakes. Both easy answers — "soulless" and "who cares" — skip the thinking; the definition is the debate.',
+    tip:'Blind listening test: one AI piece, one student piece. Discuss reactions BEFORE revealing which was which — then discuss the reveal.'},
+   {q:'AI music is original. It made that song up itself.', t:'assume',
+    c:['What was the model trained on? What are we assuming "original" means for a system that learned from millions of songs?','Exactly — generation means creation from nothing.','Nothing is original anyway, human or machine.'], a:0,
+    why:'Probing the assumption introduces training data — and suddenly sampling, influence and copyright all sit in the same conversation, where they belong.',
+    tip:'Trace a real chain: blues → rock → sampling → AI training. Ask at every hop: who borrowed, who was credited, who was paid?'},
+   {q:'The AI says my rhythm is off.', t:'evidence',
+    c:['How could we check — clap it against the metronome and trust our own ears over the app?','The AI has perfect timing. It\'s right.','AI can\'t judge rhythm. Ignore it completely.'], a:0,
+    why:'The evidence question keeps the human ear in the loop. The app may be right — but verified by musicianship, not swallowed on authority.',
+    tip:'Teach students to treat feedback apps like a metronome with opinions: useful, checkable and never the final judge.'},
+   {q:'AI music means real musicians are finished.', t:'view',
+    c:['Sadly, you\'re probably right.','Never — audiences will always reject machine music.','How might a film composer who uses AI to sketch see it? A session player? A fan at a live show?'], a:2,
+    why:'Each perspective yields a different verdict — tool, threat, irrelevance — which teaches the pattern behind every "will AI replace X" question students will ever hear.',
+    tip:'Assign roles for a panel debate: composer, session musician, label executive, fan. Same technology, four different futures.'},
+   {q:'Someone cloned a famous singer\'s voice for a new track. So cool!', t:'imply',
+    c:['It\'s theft, full stop. Report the track.','If anyone can clone any voice, what follows for that artist\'s work, income and consent? Where does it lead?','It IS cool — imitation is flattery.'], a:1,
+    why:'Tracing implications converts fandom into ethics without killing the enthusiasm: consent, livelihood and identity all fall out of one honest "what follows?"',
+    tip:'Discuss a real voice-cloning controversy, then have students draft a two-line "voice rights" policy they\'d sign as artists.'},
+   {q:'Why learn theory when AI can generate a song from one sentence?', t:'meta',
+    c:['Theory is on the exam. That\'s why.','Why do you think I had you write eight bars by hand before touching the generator? What did the writing give you that prompting couldn\'t?','Good point — theory may be obsolete now.'], a:1,
+    why:'The meta-question invites students to examine their own learning. Those who\'ve composed by hand can hear what the generator does — and prompt it like musicians instead of customers.',
+    tip:'Frame it as taste-building: generators multiply options; theory is how you know which option is any good.'}
+  ]},
+{ id:'science', emoji:'🔬', name:'Science', badge:'science',
+  intro:'Chatbots explain beautifully, cite confidently and are sometimes flatly wrong. Science class already owns the antidote: test the claim.',
+  items:[
+   {q:'The AI explained photosynthesis to me. I totally get it now.', t:'clarify',
+    c:['Reading an explanation isn\'t learning. Do the worksheet.','Excellent — AI explanations are very accurate.','What do you mean by "get it"? Close the screen and explain it back — teach it to me.'], a:2,
+    why:'Fluent explanations create fluent illusions of understanding. The clarification question applies the oldest test: if you can\'t reconstruct it, you received it, you didn\'t learn it.',
+    tip:'Institute "explain-back" as the price of AI use: any concept an AI explains to you, you must explain to a partner, no screen.'},
+   {q:'The AI knows science. It\'s read everything.', t:'assume',
+    c:['What are we assuming "knowing" means? Is having read about experiments the same as being answerable to them?','Fair enough — it has read more than any scientist.','AI knows nothing. It\'s a text blender.'], a:0,
+    why:'The assumption conflates text prediction with accountable knowledge. Science\'s authority comes from exposure to refutation — a chatbot risks nothing when it\'s wrong.',
+    tip:'Discuss: what makes a scientist trustworthy — what they\'ve read, or what they\'ve tested and gotten wrong in public?'},
+   {q:'The chatbot cited three studies for my report. Solid sources.', t:'evidence',
+    c:['Chatbot citations are always fake. Cut them.','Three studies is plenty. Nice work.','How do we check the studies exist and say what it claims? Let\'s look one up right now.'], a:2,
+    why:'Hallucinated citations are a signature failure mode — plausible authors, real journals, nonexistent papers. One live lookup in class inoculates better than any warning.',
+    tip:'Make "verify one citation live on the projector" a weekly two-minute ritual. The day one doesn\'t exist is the best lesson of the term.'},
+   {q:'AI will just replace scientists soon anyway.', t:'view',
+    c:['How would a scientist who uses AI to fold proteins describe its role — replacement, or a new instrument like the microscope was?','It will. Choose a different career.','Never — science is uniquely human forever.'], a:0,
+    why:'The instrument-versus-replacement frame comes straight from working scientists and gives students a durable way to read every breathless headline.',
+    tip:'Show one real AI-assisted discovery. Ask: which parts did the model do, and which parts required someone to ask the right question?'},
+   {q:'Let\'s just have the AI grade our lab reports. It\'s smart enough.', t:'imply',
+    c:['Grading is my job, thank you very much.','Great efficiency idea. I\'ll suggest it.','If a model decided what counts as good science, what follows on the day it\'s confidently wrong? Who checks the checker?'], a:0,
+    why:'"Who checks the checker" is the central question of AI oversight, and students can derive it from their own suggestion — the most memorable route.',
+    tip:'Trial it: AI grades one anonymized report, the class grades the AI\'s grading with the rubric. Meta-grading is glorious chaos and pure learning.'},
+   {q:'Why run the experiment when the AI already told us the result?', t:'meta',
+    c:['Because the lab is worth thirty points, that\'s why.','You\'re right — prediction makes labs redundant.','Why do you think science demands the experiment anyway? What is an answer that has never been tested?'], a:2,
+    why:'The student has asked the deepest question in the philosophy of science. The Socratic reply lets them articulate it themselves: untested answers are hypotheses wearing costumes.',
+    tip:'Occasionally let the class test an AI prediction that turns out wrong. Nothing teaches epistemology like watching confidence meet data.'}
+  ]},
+{ id:'human', emoji:'🏛️', name:'Humanities', badge:'human',
+  intro:'Bias, neutrality, faces, feeds and power. The humanities classroom is where AI stops being a gadget and becomes a question about how we live together.',
+  items:[
+   {q:'AI is biased. Everyone online says so.', t:'clarify',
+    c:['What do we mean by "biased" here? Can you give one concrete example of where it might show up?','Correct. AI is biased. Next topic.','That\'s overblown internet outrage, mostly.'], a:0,
+    why:'A slogan isn\'t an understanding. Clarification turns the borrowed phrase into a definition the student owns — with an example they can defend.',
+    tip:'Ban "biased" as a conversation-ender in class: anyone who says it owes the group one specific mechanism or example.'},
+   {q:'Machines are neutral. It\'s literally just math.', t:'assume',
+    c:['Math can\'t be racist, so that\'s true.','Machines are never neutral. They\'re built by corporations.','What are we assuming about the data the math learned from? Who created it, and what did they leave in — or out?'], a:2,
+    why:'The assumption hides the pipeline: neutral operations over non-neutral data yield non-neutral results. Students can reconstruct that chain themselves with one good question.',
+    tip:'Simple demo: "train" a class playlist-recommender using only songs from one table\'s phones. Ask the other tables how neutral it feels.'},
+   {q:'The algorithm knows me better than my friends do. My feed proves it.', t:'evidence',
+    c:['What\'s the evidence for "knows"? What is the feed optimizing for — understanding you, or keeping you scrolling? How could we tell those apart?','Feeds really are impressive mirrors of the self.','Delete your accounts. Feeds are poison.'], a:0,
+    why:'The evidence question splits "knows me" into testable pieces — prediction versus understanding, engagement versus wellbeing — and hands students the tools of the attention economy debate.',
+    tip:'Experiment: students interact deliberately with one odd topic for three days and journal how the feed reshapes around them. Discuss who moved whom.'},
+   {q:'AI helps everyone. It\'s good for the whole world.', t:'view',
+    c:['Broadly true — technology lifts everyone eventually.','Whose jobs, languages or neighbourhoods might experience it differently? Who isn\'t in the room when it\'s designed?','It helps no one. It\'s a corporate scam.'], a:1,
+    why:'"Who isn\'t in the room" is the humanities\' great question, and it converts a vague blessing into a map of uneven effects — without prescribing what students must conclude.',
+    tip:'Assign perspective essays: the same AI system described by a beneficiary, a displaced worker and a regulator. Same facts, three truths.'},
+   {q:'Face recognition should be everywhere. It stops crime, so who cares?', t:'imply',
+    c:['If we accept that, what follows for the innocent person misidentified? For attending a protest? Where does the logic stop?','Safety first. The innocent have nothing to hide.','It should be banned everywhere, obviously.'], a:0,
+    why:'Tracing implications does what verdicts can\'t: it walks the student down their own argument until they meet its costs, and lets them decide where they stand.',
+    tip:'Debate with assigned positions and one rule: you must state the strongest version of the other side before your own.'},
+   {q:'Just tell us straight: is AI good or bad?', t:'meta',
+    c:['Good, overall. History says technology wins.','Bad, mostly. Be very careful with it.','Why do you suppose I keep refusing that question? What kind of question is "good or bad" for something woven into how we live?'], a:2,
+    why:'The final meta-move: examining the question itself. Some questions dissolve under inspection into better ones — and realizing that is the whole point of a humanities education.',
+    tip:'End the unit by having students replace "Is AI good or bad?" with three better questions. Pin the best ones to the wall — and to your board here.'}
+  ]}
+];
+
+const PROMPTS = {
+  english:'English opener — Show one AI paragraph and one human paragraph. The class must ask five questions about each before anyone may vote on which is which.',
+  history:'History opener — Hand out an AI-written summary of a studied event with three planted errors. Teams race to catch them by citing real sources.',
+  math:'Math opener — Project an AI solution containing one confident mistake. First student to find AND explain it teaches the fix at the board.',
+  lang:'Languages opener — The Idiom Gauntlet: feed a translator one idiom, back-translate it, and perform the wreckage. Then ask what meaning is made of.',
+  sports:'PE opener — Watch one famous disputed call. Vote human ref, AI ref, or human-with-AI — every vote must name its trade-off out loud.',
+  music:'Music opener — Blind listening test: one AI piece, one human piece. Discuss reactions before the reveal. Then discuss the reveal.',
+  science:'Science opener — Verify one chatbot citation live on the projector. If it exists, check what it says. If it doesn\'t… class begins.',
+  human:'Humanities opener — Ban the word "biased" as a conversation-ender: whoever says it owes the room one concrete example or mechanism.'
+};
+
+const BADGES = [
+ {id:'first',   e:'🔔', name:'First Bell',        d:'Finish your first subject'},
+ {id:'english', e:'📚', name:'Bard of Bots',      d:'Complete English'},
+ {id:'history', e:'🏺', name:'Keeper of Sources', d:'Complete History'},
+ {id:'math',    e:'📐', name:'Proof Positive',    d:'Complete Math'},
+ {id:'lang',    e:'🌍', name:'Polyglot',          d:'Complete Foreign Languages'},
+ {id:'sports',  e:'🏅', name:'Thinking Coach',    d:'Complete Sports & PE'},
+ {id:'music',   e:'🎵', name:'Maestro of Doubt',  d:'Complete Music'},
+ {id:'science', e:'🔬', name:'Checker of Checkers', d:'Complete Science'},
+ {id:'human',   e:'🏛️', name:'Philosopher',       d:'Complete Humanities'},
+ {id:'streak5', e:'🔥', name:'Chain of Inquiry',  d:'5 best questions in a row'},
+ {id:'perfect', e:'💯', name:'Flawless Seminar',  d:'Score 100% on any subject'},
+ {id:'wreath',  e:'🏵️', name:'Full Laurel',       d:'Earn all six wreath leaves'},
+ {id:'sage',    e:'🎓', name:'Socratic Sage',     d:'Complete all eight subjects'}
+];
+
+/* ---------------- STATE ---------------- */
+const S = { name:'A Teacher', started:false, xp:0, score:0, stars:{}, badges:[], done:[],
+            typeHits:{clarify:0, assume:0, evidence:0, view:0, imply:0, meta:0},
+            bestStreak:0, muted:false };
+const LEAF_AT = 4;
+const TYPE_ORDER = ['clarify','assume','evidence','view','imply','meta'];
+function leavesLit(){ return TYPE_ORDER.map(t => (S.typeHits[t]||0) >= LEAF_AT); }
+async function saveState(){
+  const json = JSON.stringify(S);
+  try{ if(window.storage && window.storage.set){ await window.storage.set('staffroom-progress', json); return; } }catch(e){}
+  try{ localStorage.setItem('staffroom-progress', json); }catch(e){}
+}
+async function loadState(){
+  try{
+    if(window.storage && window.storage.get){
+      const r = await window.storage.get('staffroom-progress');
+      if(r && r.value){ Object.assign(S, JSON.parse(r.value)); return; }
+    }
+  }catch(e){}
+  try{
+    const raw = localStorage.getItem('staffroom-progress');
+    if(raw){ Object.assign(S, JSON.parse(raw)); }
+  }catch(e){ /* first visit — fine */ }
+}
+
+/* ---------------- UI HELPERS ---------------- */
+const SCREENS = ['sc-splash','sc-hub','sc-intro','sc-game','sc-results','sc-cert'];
+function showScreen(id){ SCREENS.forEach(s => $(s).classList.toggle('hidden', s!==id)); scrollTo({top:0,behavior:'instant'}); }
+function updateHUD(){
+  $('hud-score').textContent = S.score;
+  $('hud-streak').textContent = G.streak || 0;
+  const lvl = Math.min(LEVELS.length-1, Math.floor(S.xp / XP_PER_LEVEL));
+  $('xplabel').textContent = LEVELS[lvl];
+  const pct = lvl >= LEVELS.length-1 ? 100 : (S.xp % XP_PER_LEVEL) / XP_PER_LEVEL * 100;
+  $('xpfill').style.width = pct + '%';
+  $('btn-sound').textContent = S.muted ? '🔇' : '🔊';
+}
+function toast(title, sub, emoji='🎉'){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<span style="font-size:1.4rem">${emoji}</span><span>${title}<span class="t-sub">${sub||''}</span></span>`;
+  $('toasts').appendChild(t);
+  setTimeout(() => { t.style.transition='opacity .4s, transform .4s'; t.style.opacity='0'; t.style.transform='translateX(40px)'; setTimeout(()=>t.remove(), 420); }, 3400);
+}
+function award(badgeId){
+  if(S.badges.includes(badgeId)) return;
+  const b = BADGES.find(x=>x.id===badgeId); if(!b) return;
+  S.badges.push(badgeId);
+  Sound.badge(); toast(`Honour: ${b.name}`, b.d, b.e); Confetti.center(28);
+  saveState();
+}
+function recordTypeHit(t){
+  const before = (S.typeHits[t]||0);
+  S.typeHits[t] = before + 1;
+  if(before + 1 === LEAF_AT){
+    Sound.leaf();
+    toast(`Laurel leaf earned: ${QTYPES[t].name}`, QTYPES[t].hint, '🏵️');
+    Confetti.center(36);
+    if(leavesLit().every(Boolean)) award('wreath');
+  }
+}
+function ptsFloat(x, y, txt){
+  if(REDUCED) return;
+  const el = document.createElement('div');
+  el.className='ptsfloat'; el.textContent = txt;
+  el.style.left = x+'px'; el.style.top = y+'px';
+  document.body.appendChild(el); setTimeout(()=>el.remove(), 1000);
+}
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* chalk motes */
+(function motes(){
+  if(REDUCED) return;
+  for(let i=0;i<12;i++){
+    const m = document.createElement('div');
+    m.className='mote';
+    const s = 2 + Math.random()*4;
+    m.style.width = m.style.height = s+'px';
+    m.style.left = Math.random()*100+'vw';
+    m.style.bottom = '-10px';
+    m.style.animationDuration = (18+Math.random()*20)+'s';
+    m.style.animationDelay = (-Math.random()*20)+'s';
+    document.body.appendChild(m);
+  }
+})();
+
+/* ---------------- HUB ---------------- */
+function renderHub(){
+  $('board-owner').textContent = `${S.name} · Faculty of Inquiry`;
+  const wrap = $('crests'); wrap.innerHTML='';
+  for(const sub of SUBJECTS){
+    const stars = S.stars[sub.id] || 0;
+    const btn = document.createElement('button');
+    btn.className = 'crest' + (S.done.includes(sub.id) ? ' done' : '');
+    btn.innerHTML = `${S.done.includes(sub.id) ? '<span class="c-chip">taught ✓</span>' : ''}
+      <span class="c-emoji">${sub.emoji}</span>
+      <span class="c-name">${sub.name}</span>
+      <span class="c-stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>`;
+    btn.addEventListener('click', () => { Sound.click(); openIntro(sub); });
+    wrap.appendChild(btn);
+  }
+  const bp = $('bp-list'); bp.innerHTML='';
+  for(const sub of SUBJECTS){
+    const d = document.createElement('div');
+    const owned = S.done.includes(sub.id);
+    d.className = 'bp' + (owned ? '' : ' locked');
+    d.textContent = owned ? PROMPTS[sub.id] : `${sub.name} opener — complete ${sub.name} to write this on your board.`;
+    bp.appendChild(d);
+  }
+  $('wreath-hub').innerHTML = wreathSVG(leavesLit(), 140);
+  $('btn-cert').classList.toggle('hidden', S.done.length < SUBJECTS.length);
+  updateHUD();
+}
+
+/* ---------------- GAME ENGINE ---------------- */
+const G = { sub:null, queue:[], idx:0, correct:0, streak:0, best:0, points:0 };
+function openIntro(sub){
+  G.sub = sub;
+  $('minerva-intro').innerHTML = minervaSVG('excited', 105);
+  $('intro-tag').textContent = 'Department of ' + sub.name;
+  $('intro-title').textContent = `${sub.emoji} ${sub.name}`;
+  $('intro-text').textContent = sub.intro;
+  showScreen('sc-intro');
+}
+function startMission(){
+  G.queue = shuffle(G.sub.items);
+  G.idx = 0; G.correct = 0; G.streak = 0; G.best = 0; G.points = 0;
+  $('game-label').textContent = `${G.sub.emoji} ${G.sub.name}`;
+  const dots = $('dots'); dots.innerHTML='';
+  G.queue.forEach(() => { const d=document.createElement('div'); d.className='dot'; dots.appendChild(d); });
+  showScreen('sc-game');
+  renderQuestion();
+}
+function renderQuestion(){
+  const it = G.queue[G.idx];
+  Sound.flip();
+  [...$('dots').children].forEach((d,i)=> d.classList.toggle('on', i===G.idx));
+  $('q-text').textContent = it.q;
+  $('feedback').classList.remove('show');
+  $('btn-next').classList.add('hidden');
+  const wrap = $('choices'); wrap.innerHTML='';
+  for(const ci of shuffle(it.c.map((_,i)=>i))){
+    const b = document.createElement('button');
+    b.className = 'choice'; b.textContent = it.c[ci];
+    b.addEventListener('click', (ev) => answer(ci, b, ev));
+    wrap.appendChild(b);
+  }
+}
+function answer(ci, btn, ev){
+  const it = G.queue[G.idx];
+  const good = ci === it.a;
+  [...$('choices').children].forEach(b => { b.disabled = true; if(b!==btn) b.classList.add('dim'); });
+  const dot = $('dots').children[G.idx];
+  if(good){
+    G.correct++; G.streak++; G.best = Math.max(G.best, G.streak);
+    S.bestStreak = Math.max(S.bestStreak, G.streak);
+    const bonus = 25 * Math.max(0, Math.min(G.streak,5) - 1);
+    const pts = 100 + bonus;
+    G.points += pts; S.score += pts; S.xp += 12;
+    btn.classList.add('correct'); dot.classList.add('good');
+    Sound.correct();
+    Confetti.burst(ev.clientX || innerWidth/2, ev.clientY || innerHeight/2, 18);
+    ptsFloat((ev.clientX||innerWidth/2)-20, (ev.clientY||innerHeight/2)-30, `+${pts}`);
+    $('verdict').textContent = PRAISE[(Math.random()*PRAISE.length)|0];
+    $('verdict').className = 'verdict good';
+    recordTypeHit(it.t);
+    if(G.streak === 5) award('streak5');
+  } else {
+    G.streak = 0;
+    btn.classList.add('wrong'); dot.classList.add('bad');
+    [...$('choices').children].forEach(b => {
+      if(b.textContent === it.c[it.a]){ b.classList.remove('dim'); b.classList.add('correct'); }
+    });
+    Sound.wrong();
+    $('verdict').textContent = ENCOURAGE[(Math.random()*ENCOURAGE.length)|0];
+    $('verdict').className = 'verdict bad';
+  }
+  const qt = QTYPES[it.t];
+  $('qtype').innerHTML = `${qt.e} ${qt.name} · <span style="text-transform:none;letter-spacing:0">${qt.hint}</span>`;
+  $('why').textContent = it.why;
+  $('tip').innerHTML = `<b>🪶 Chalk it up:</b> ${it.tip}`;
+  $('feedback').classList.add('show');
+  $('btn-next').classList.remove('hidden');
+  $('btn-next').textContent = G.idx === G.queue.length-1 ? 'Ring the bell ✔' : 'Next →';
+  updateHUD(); saveState();
+}
+function nextQuestion(){
+  Sound.click();
+  if(G.idx < G.queue.length - 1){ G.idx++; renderQuestion(); }
+  else finishMission();
+}
+function finishMission(){
+  const sub = G.sub;
+  const pct = G.correct / G.queue.length;
+  const stars = pct >= 0.9 ? 3 : pct >= 0.65 ? 2 : pct >= 0.4 ? 1 : 0;
+  const firstTime = !S.done.includes(sub.id);
+  S.stars[sub.id] = Math.max(S.stars[sub.id] || 0, stars);
+  if(stars > 0 && firstTime) S.done.push(sub.id);
+  if(S.done.length === 1) award('first');
+  if(stars > 0) award(sub.badge);
+  if(pct === 1) award('perfect');
+  if(S.done.length >= SUBJECTS.length) award('sage');
+  saveState();
+  Sound.bell();
+  $('minerva-results').innerHTML = minervaSVG(stars>=2 ? 'excited' : stars===1 ? 'happy' : 'oops', 115);
+  $('result-praise').textContent =
+    stars===3 ? 'A flawless seminar. The agora applauds.' :
+    stars===2 ? 'Strong dialogue, teacher.' :
+    stars===1 ? 'The examined lesson is worth re-teaching.' :
+    'Even Socrates had rough classes. Again!';
+  $('r-correct').textContent = `${G.correct}/${G.queue.length}`;
+  $('r-streak').textContent = G.best;
+  $('r-points').textContent = G.points;
+  showScreen('sc-results');
+  const row = $('stars-row');
+  [...row.children].forEach(s => s.classList.remove('lit'));
+  for(let i=0;i<stars;i++){
+    setTimeout(() => { row.children[i].classList.add('lit'); Sound.star(); }, 400 + i*450);
+  }
+  if(stars===3) setTimeout(()=>{ Sound.fanfare(); Confetti.center(80); }, 400 + 3*450);
+}
+
+/* ---------------- WREATH / BADGES / CERT ---------------- */
+function renderWreathModal(){
+  const lit = leavesLit();
+  $('wreath-big').innerHTML = wreathSVG(lit, 190);
+  const wrap = $('wreath-progress'); wrap.innerHTML='';
+  TYPE_ORDER.forEach((t,i)=>{
+    const q = QTYPES[t], n = Math.min(LEAF_AT, S.typeHits[t]||0);
+    const row = document.createElement('p');
+    row.style.margin = '4px 0';
+    row.innerHTML = `${q.e} <b>${q.name}</b> — ${lit[i] ? '🏵️ leaf earned' : `${n}/${LEAF_AT} toward the leaf`}<br>
+      <span style="color:#7C8E86;font-size:.85em">${q.hint}</span>`;
+    wrap.appendChild(row);
+  });
+  $('modal-wreath').classList.remove('hidden');
+}
+function renderBadges(){
+  const g = $('badge-grid'); g.innerHTML='';
+  for(const b of BADGES){
+    const owned = S.badges.includes(b.id);
+    const d = document.createElement('div');
+    d.className = 'badge' + (owned?'':' locked');
+    d.innerHTML = `<div class="b-emoji">${b.e}</div><div class="b-name">${b.name}</div><div class="b-desc">${b.d}</div>`;
+    g.appendChild(d);
+  }
+  $('modal-badges').classList.remove('hidden');
+}
+function renderCert(){
+  $('cert-name').textContent = S.name;
+  const totalStars = Object.values(S.stars).reduce((a,b)=>a+b,0);
+  $('cert-stars').textContent = `⭐ ${totalStars}/24`;
+  $('cert-leaves').textContent = `🏵️ ${leavesLit().filter(Boolean).length}/6 leaves`;
+  $('cert-badges').textContent = `🏅 ${S.badges.length}`;
+  $('cert-date').textContent = new Date().toLocaleDateString(undefined, {year:'numeric', month:'long', day:'numeric'});
+  showScreen('sc-cert');
+}
+
+/* ---------------- EVENTS ---------------- */
+$('btn-start').addEventListener('click', () => {
+  const v = $('nameinput').value.trim();
+  if(v) S.name = v;
+  S.started = true;
+  Sound.bell(); saveState(); renderHub(); showScreen('sc-hub');
+});
+$('nameinput').addEventListener('keydown', e => { if(e.key==='Enter') $('btn-start').click(); });
+$('btn-play').addEventListener('click', () => { Sound.click(); startMission(); });
+$('btn-next').addEventListener('click', nextQuestion);
+$('btn-quit').addEventListener('click', () => { Sound.click(); renderHub(); showScreen('sc-hub'); });
+$('btn-home').addEventListener('click', () => { Sound.click(); if(S.started){ renderHub(); showScreen('sc-hub'); } });
+$('btn-replay').addEventListener('click', () => { Sound.click(); startMission(); });
+$('btn-tohub').addEventListener('click', () => { Sound.click(); renderHub(); showScreen('sc-hub'); });
+$('btn-wreath').addEventListener('click', () => { Sound.click(); renderWreathModal(); });
+$('btn-badges').addEventListener('click', () => { Sound.click(); renderBadges(); });
+$('btn-info').addEventListener('click', () => { Sound.click(); $('modal-info').classList.remove('hidden'); });
+$('btn-cert').addEventListener('click', () => { Sound.fanfare(); Confetti.center(90); renderCert(); });
+$('btn-cert-back').addEventListener('click', () => { Sound.click(); renderHub(); showScreen('sc-hub'); });
+$('btn-cert-print').addEventListener('click', () => window.print());
+$('btn-sound').addEventListener('click', () => { S.muted = !S.muted; updateHUD(); saveState(); if(!S.muted) Sound.click(); });
+document.querySelectorAll('.modal-close').forEach(b =>
+  b.addEventListener('click', () => { Sound.click(); $(b.dataset.close).classList.add('hidden'); }));
+document.querySelectorAll('.modal').forEach(m =>
+  m.addEventListener('click', e => { if(e.target === m) m.classList.add('hidden'); }));
+
+/* ---------------- INIT ---------------- */
+document.addEventListener('DOMContentLoaded', async () => {
+  $('minerva-splash').innerHTML = minervaSVG('happy', 150);
+  await loadState();
+  updateHUD();
+  if(S.started){
+    $('nameinput').value = S.name === 'A Teacher' ? '' : S.name;
+    renderHub(); showScreen('sc-hub');
+  }
+});
+</script>
+<footer id="credit">Made by David Lee</footer>
+</body>
+</html>

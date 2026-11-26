@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The AI Talk — A Game for Parents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plum:#2B1B2F; --plum2:#3A2440; --plum3:#4A2E50;
+  --cream:#FFF4E3; --paper:#F8EFDF; --ink:#33202E; --ink2:#6B4A5E;
+  --amber:#FFB454; --amber2:#FFD98E; --rose:#EF6F8B; --sky:#7FB3E8;
+  --sage:#8FD0A0; --terra:#F07153; --butter:#FFE9C2;
+  --shadow:0 10px 30px rgba(20,8,24,.45);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Nunito Sans',system-ui,sans-serif;color:var(--cream);
+  background:radial-gradient(1200px 800px at 75% -10%, #4A2E50 0%, transparent 55%),
+             radial-gradient(900px 700px at -10% 110%, #40224a 0%, transparent 50%),
+             linear-gradient(180deg,var(--plum) 0%, #241626 100%);
+  min-height:100vh;overflow-x:hidden;
+}
+h1,h2,h3,.display{font-family:'Fraunces',serif}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+.hidden{display:none!important}
+
+/* ambient warm bokeh */
+.blip{position:fixed;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 35% 35%, rgba(255,217,142,.35), rgba(255,180,84,.06) 65%, transparent 70%);
+  animation:floaty linear infinite;}
+@keyframes floaty{from{transform:translateY(15vh) scale(.8);opacity:0}
+  12%{opacity:1} 88%{opacity:.9} to{transform:translateY(-115vh) scale(1.15);opacity:0}}
+
+/* ---------- HUD ---------- */
+#hud{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px;
+  padding:10px 14px;background:rgba(36,22,38,.82);backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(255,217,142,.16)}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(255,244,227,.08);
+  border:1px solid rgba(255,217,142,.2);border-radius:999px;padding:5px 12px;
+  font-weight:800;font-size:.85rem;white-space:nowrap}
+.pill .num{color:var(--amber2)}
+#xpwrap{flex:1;min-width:70px;max-width:280px}
+#xplabel{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--amber2);
+  font-weight:800;margin-bottom:3px;text-align:center}
+#xpbar{height:10px;border-radius:999px;background:rgba(255,244,227,.12);overflow:hidden;
+  border:1px solid rgba(255,217,142,.22)}
+#xpfill{height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,var(--amber),var(--rose));transition:width .6s cubic-bezier(.34,1.56,.64,1)}
+.iconbtn{font-size:1.15rem;background:rgba(255,244,227,.08);border:1px solid rgba(255,217,142,.2);
+  border-radius:12px;width:38px;height:38px;display:grid;place-items:center;transition:transform .15s}
+.iconbtn:hover{transform:scale(1.1)}
+.iconbtn:focus-visible,.btn:focus-visible,.choice:focus-visible,.magnet:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* ---------- layout ---------- */
+.screen{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:26px 18px 90px;
+  animation:screenin .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes screenin{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font-weight:800;font-size:1.02rem;border-radius:16px;padding:14px 26px;
+  transition:transform .15s,box-shadow .15s;position:relative}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:linear-gradient(180deg,var(--amber) 0%, #F09A2E 100%);color:#3A2410;
+  box-shadow:0 6px 0 #B96F14, var(--shadow)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 0 #B96F14, var(--shadow)}
+.btn-ghost{background:rgba(255,244,227,.08);border:2px solid rgba(255,217,142,.3);color:var(--cream)}
+.btn-ghost:hover{background:rgba(255,244,227,.15)}
+.btn-rose{background:linear-gradient(180deg,var(--rose),#D9536F);color:#fff;box-shadow:0 6px 0 #A23350,var(--shadow)}
+.btn-rose:hover{transform:translateY(-2px)}
+
+/* ---------- splash ---------- */
+#sc-splash{text-align:center;padding-top:34px}
+.kicker{display:inline-block;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+  font-weight:800;color:var(--amber2);border:1px solid rgba(255,217,142,.35);
+  padding:6px 14px;border-radius:999px;margin-bottom:18px}
+#sc-splash h1{font-size:clamp(2.6rem,8vw,4.6rem);font-weight:900;line-height:1.02;
+  color:var(--cream)}
+#sc-splash h1 em{font-style:italic;color:var(--amber)}
+.tagline{margin:14px auto 6px;max-width:520px;color:#E9D6C4;font-size:1.05rem;line-height:1.55}
+.smallnote{font-size:.78rem;color:#B99AA8;margin-top:10px}
+#mocha-splash{margin:10px auto 4px;width:150px;animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.namebox{margin:22px auto 14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#nameinput{background:var(--cream);color:var(--ink);border:none;border-radius:16px;
+  padding:14px 18px;font-size:1.05rem;font-weight:700;width:min(300px,72vw);text-align:center;
+  box-shadow:inset 0 3px 8px rgba(51,32,46,.18)}
+#nameinput::placeholder{color:#B08A9C}
+
+/* ---------- FRIDGE HUB (signature) ---------- */
+#sc-hub .hub-head{text-align:center;margin-bottom:18px}
+#sc-hub h2{font-size:clamp(1.7rem,5vw,2.4rem);font-weight:900}
+#sc-hub .hub-sub{color:#E2C9B4;margin-top:6px;font-size:.95rem}
+.fridge{position:relative;margin:0 auto;max-width:560px;background:linear-gradient(180deg,#FBF4E8,#EFE4D2);
+  border-radius:28px;padding:26px 22px 30px;box-shadow:var(--shadow), inset 0 -8px 0 rgba(51,32,46,.08);
+  border:1px solid #E4D4BE}
+.fridge:before{content:"";position:absolute;right:-9px;top:70px;width:10px;height:130px;
+  background:linear-gradient(180deg,#D8C8B2,#BBA88F);border-radius:0 8px 8px 0}
+.fridge-line{height:2px;background:#E0D0BA;border-radius:2px;margin:20px -6px}
+.fridge-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.polaroid{background:#fff;padding:8px 8px 24px;border-radius:4px;transform:rotate(-4deg);
+  box-shadow:0 6px 16px rgba(51,32,46,.25);width:118px;position:relative}
+.polaroid .photo{background:linear-gradient(135deg,var(--sky),var(--rose));border-radius:2px;
+  height:76px;display:grid;place-items:center;font-size:2rem}
+.polaroid .cap{font-family:'Fraunces',serif;color:#5A4050;font-size:.72rem;text-align:center;
+  position:absolute;bottom:5px;left:0;right:0;font-weight:700}
+.polaroid:after{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+  width:34px;height:16px;background:rgba(127,179,232,.55);border-radius:2px}
+.sticky{background:var(--butter);color:#6B4A16;border-radius:3px;padding:12px 12px;width:150px;
+  transform:rotate(3deg);box-shadow:0 6px 14px rgba(51,32,46,.22);font-weight:800;font-size:.8rem;
+  line-height:1.35;cursor:pointer;transition:transform .18s;border:none;text-align:left}
+.sticky:hover{transform:rotate(0deg) scale(1.04)}
+.sticky .big{font-family:'Fraunces',serif;font-size:1.25rem;display:block;color:#4A3208}
+.magnets{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin-top:4px}
+.magnet{position:relative;border-radius:20px;padding:16px 12px 13px;text-align:center;color:#fff;
+  box-shadow:0 7px 0 rgba(51,32,46,.28), 0 12px 22px rgba(51,32,46,.25);
+  transition:transform .18s;overflow:hidden}
+.magnet:hover{transform:translateY(-4px) rotate(-1deg)}
+.magnet:before{content:"";position:absolute;inset:0;
+  background:radial-gradient(120px 60px at 25% 12%, rgba(255,255,255,.4), transparent 60%)}
+.magnet .m-emoji{font-size:2rem;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.magnet .m-name{font-family:'Fraunces',serif;font-weight:700;font-size:.98rem;display:block;margin-top:6px;line-height:1.15}
+.magnet .m-topic{font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85;display:block;margin-top:3px}
+.magnet .m-stars{display:block;margin-top:7px;font-size:.85rem;letter-spacing:2px}
+.magnet.done{outline:3px solid rgba(255,255,255,.65);outline-offset:-6px}
+.m-myths{background:linear-gradient(160deg,#F07153,#C74B3A)}
+.m-kidsays{background:linear-gradient(160deg,#EF6F8B,#C24468)}
+.m-scam{background:linear-gradient(160deg,#7FB3E8,#4E7FBE)}
+.m-privacy{background:linear-gradient(160deg,#8FD0A0,#569C6F)}
+.m-jargon{background:linear-gradient(160deg,#B08AE0,#7E58B8)}
+.mini-cards{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;min-height:24px}
+.mini-card{width:26px;height:34px;border-radius:4px;background:#fff;border:1.5px solid var(--rose);
+  display:grid;place-items:center;font-size:.72rem;box-shadow:0 3px 6px rgba(51,32,46,.2);
+  transform:rotate(var(--r,0deg));animation:pinin .4s cubic-bezier(.34,1.56,.64,1)}
+.mini-card.locked{background:#E7DAC6;border-color:#CBB79B;color:#A28D74}
+@keyframes pinin{from{transform:scale(.3) rotate(20deg);opacity:0}to{transform:scale(1) rotate(var(--r,0deg));opacity:1}}
+.hub-actions{display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+
+/* ---------- intro & game ---------- */
+.intro-card,.q-card{background:var(--cream);color:var(--ink);border-radius:24px;padding:26px 24px;
+  box-shadow:var(--shadow);max-width:640px;margin:0 auto}
+.intro-card{text-align:center}
+.intro-card h2{font-size:1.9rem;font-weight:900;margin:10px 0 4px}
+.intro-card .m-topic{color:var(--ink2);font-weight:800;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+.intro-card p{margin-top:12px;line-height:1.6;color:#573C4C;font-size:1.02rem}
+.gametop{display:flex;align-items:center;gap:12px;max-width:640px;margin:0 auto 16px}
+.gametop .m-label{font-weight:800;font-size:.85rem;color:var(--amber2);flex:1;text-align:center}
+.dots{display:flex;gap:6px;justify-content:center}
+.dot{width:10px;height:10px;border-radius:50%;background:rgba(255,244,227,.2);border:1px solid rgba(255,217,142,.3)}
+.dot.on{background:var(--amber)} .dot.good{background:var(--sage);border-color:var(--sage)} .dot.bad{background:var(--terra);border-color:var(--terra)}
+.scenario-tag{display:inline-block;background:#F3E2EA;color:#A23350;font-weight:800;font-size:.7rem;
+  letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:4px 12px;margin-bottom:10px}
+.q-text{font-family:'Fraunces',serif;font-size:1.25rem;font-weight:700;line-height:1.4}
+.choices{display:grid;gap:10px;margin-top:18px}
+.choices.two{grid-template-columns:1fr 1fr}
+@media(max-width:520px){.choices.two{grid-template-columns:1fr}}
+.choice{background:#fff;border:2px solid #E8D8C4;border-radius:16px;padding:14px 16px;text-align:left;
+  font-weight:700;font-size:.98rem;color:var(--ink);line-height:1.45;transition:transform .13s,border-color .13s,background .13s;
+  box-shadow:0 4px 0 #E4D2BA}
+.choice:hover:not(:disabled){transform:translateY(-2px);border-color:var(--amber)}
+.choice:disabled{cursor:default}
+.choice.correct{background:#E9F7EC;border-color:var(--sage);box-shadow:0 4px 0 #7CBB8E;animation:pop .4s}
+.choice.wrong{background:#FBEAE6;border-color:var(--terra);box-shadow:0 4px 0 #D8917E;animation:shake .4s}
+.choice.dim{opacity:.5}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.feedback{margin-top:16px;display:none;animation:screenin .35s}
+.feedback.show{display:block}
+.verdict{font-family:'Fraunces',serif;font-weight:900;font-size:1.15rem}
+.verdict.good{color:#3E8757}.verdict.bad{color:#C15038}
+.why{margin-top:6px;color:#573C4C;line-height:1.55;font-size:.95rem}
+.tip{margin-top:12px;background:#FFF0D6;border:2px dashed var(--amber);border-radius:14px;padding:12px 14px;
+  color:#6B4A16;font-size:.92rem;line-height:1.5;position:relative}
+.tip b{font-family:'Fraunces',serif}
+.game-actions{max-width:640px;margin:16px auto 0;display:flex;justify-content:flex-end}
+.ptsfloat{position:fixed;font-family:'Fraunces',serif;font-weight:900;color:var(--amber);z-index:80;
+  pointer-events:none;animation:ptsup 1s ease-out forwards;font-size:1.4rem;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+@keyframes ptsup{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-56px)}}
+
+/* ---------- results ---------- */
+#sc-results{text-align:center}
+.stars-row{font-size:3rem;letter-spacing:8px;margin:8px 0;min-height:64px}
+.stars-row span{display:inline-block;opacity:.25;transform:scale(.6)}
+.stars-row span.lit{opacity:1;animation:starpop .5s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes starpop{from{transform:scale(.3) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+.result-praise{font-size:clamp(1.5rem,5vw,2.2rem);font-weight:900}
+.statgrid{display:flex;gap:12px;justify-content:center;margin:18px 0;flex-wrap:wrap}
+.stat{background:rgba(255,244,227,.08);border:1px solid rgba(255,217,142,.22);border-radius:16px;
+  padding:12px 20px;min-width:104px}
+.stat .v{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:900;color:var(--amber2)}
+.stat .l{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:#CBA8B8}
+.unlock-strip{margin:6px auto 16px;max-width:520px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ---------- conversation cards ---------- */
+#sc-cards h2,#sc-cert h2{text-align:center;font-size:1.9rem;font-weight:900;margin-bottom:4px}
+.cards-sub{text-align:center;color:#E2C9B4;font-size:.92rem;margin-bottom:20px}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;max-width:820px;margin:0 auto}
+.ccard{background:var(--cream);color:var(--ink);border-radius:16px;padding:16px 15px;min-height:150px;
+  box-shadow:var(--shadow);position:relative;border-top:8px solid var(--rose);
+  transform:rotate(var(--r,0deg));transition:transform .18s}
+.ccard:hover{transform:rotate(0) translateY(-4px)}
+.ccard .c-no{position:absolute;top:10px;right:12px;font-family:'Fraunces',serif;font-weight:900;color:#D9B9C6;font-size:.85rem}
+.ccard h3{font-family:'Fraunces',serif;font-size:1.02rem;font-weight:900;margin-bottom:7px;padding-right:20px}
+.ccard p{font-size:.86rem;line-height:1.5;color:#573C4C}
+.ccard.locked{background:#3F2A42;color:#B99AA8;border-top-color:#5A3F60;box-shadow:none}
+.ccard.locked h3{color:#CBA8B8}
+.ccard.locked p{color:#9E7E90}
+.ccard .c-emoji{font-size:1.4rem}
+.cards-actions{display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+
+/* ---------- certificate ---------- */
+.cert{background:var(--cream);color:var(--ink);border-radius:8px;max-width:620px;margin:0 auto;
+  padding:38px 30px;text-align:center;box-shadow:var(--shadow);
+  border:10px double var(--amber)}
+.cert .c-kicker{font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;font-weight:800;color:#A97B2E}
+.cert h3{font-family:'Fraunces',serif;font-size:2rem;font-weight:900;margin:8px 0 2px}
+.cert .c-name{font-family:'Fraunces',serif;font-size:1.7rem;font-style:italic;color:#A23350;margin:14px 0 6px}
+.cert p{color:#573C4C;font-size:.92rem;line-height:1.55}
+.cert .c-stats{display:flex;justify-content:center;gap:22px;margin:16px 0;font-weight:800;color:#6B4A5E;font-size:.9rem}
+.cert .c-date{font-size:.8rem;color:#8A6A7C;margin-top:10px}
+
+/* ---------- modal & toast ---------- */
+.modal{position:fixed;inset:0;background:rgba(20,10,22,.75);backdrop-filter:blur(4px);z-index:100;
+  display:grid;place-items:center;padding:18px;animation:screenin .25s}
+.modal-box{background:var(--cream);color:var(--ink);border-radius:22px;max-width:560px;width:100%;
+  max-height:82vh;overflow:auto;padding:24px;box-shadow:var(--shadow)}
+.modal-box h3{font-size:1.4rem;font-weight:900;margin-bottom:12px}
+.modal-box p{font-size:.93rem;line-height:1.6;color:#573C4C;margin-bottom:10px}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.badge{background:#fff;border:2px solid #E8D8C4;border-radius:14px;padding:12px 10px;text-align:center}
+.badge.locked{opacity:.4;filter:grayscale(1)}
+.badge .b-emoji{font-size:1.7rem}
+.badge .b-name{font-weight:800;font-size:.8rem;margin-top:4px}
+.badge .b-desc{font-size:.68rem;color:#8A6A7C;margin-top:2px;line-height:1.35}
+.modal-close{margin-top:16px;width:100%}
+#toasts{position:fixed;top:64px;right:14px;z-index:120;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--cream);color:var(--ink);border-radius:14px;padding:12px 16px;font-weight:800;
+  box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;max-width:290px;
+  border-left:6px solid var(--amber);animation:toastin .4s cubic-bezier(.34,1.56,.64,1)}
+.toast .t-sub{font-weight:700;font-size:.78rem;color:#8A6A7C;display:block}
+@keyframes toastin{from{transform:translateX(120%);opacity:0}to{transform:none;opacity:1}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+
+/* credit footer */
+#credit{position:fixed;left:0;right:0;bottom:0;z-index:40;text-align:center;
+  padding:8px 12px;font-size:.74rem;font-weight:700;color:#CBA8B8;
+  background:rgba(36,22,38,.85);backdrop-filter:blur(8px);
+  border-top:1px solid rgba(255,217,142,.22);}
+#credit a{color:var(--amber2);font-weight:800;text-decoration:none;
+  border-bottom:1.5px dotted var(--amber2);transition:color .15s;}
+#credit a:hover{color:var(--rose);border-bottom-color:var(--rose);}
+
+/* steam animation for Mocha */
+.steam{stroke:#E9D6C4;stroke-width:5;stroke-linecap:round;fill:none;opacity:.75;
+  stroke-dasharray:30 60;animation:steamrise 2.6s linear infinite}
+.steam.s2{animation-delay:.9s}.steam.s3{animation-delay:1.7s}
+@keyframes steamrise{from{stroke-dashoffset:90;opacity:0}30%{opacity:.75}to{stroke-dashoffset:0;opacity:0}}
+
+/* print: only the deck */
+@media print{
+  body{background:#fff}
+  body *{visibility:hidden}
+  #print-zone,#print-zone *{visibility:visible}
+  #print-zone{position:absolute;inset:0;padding:20px}
+  #print-zone .deck{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .ccard{box-shadow:none;border:1.5px solid #C8A;transform:none;break-inside:avoid}
+  .ccard.locked{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .blip{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- HUD -->
+<header id="hud">
+  <button class="iconbtn" id="btn-home" title="Back to the fridge">🧲</button>
+  <div class="pill">⭐ <span class="num" id="hud-score">0</span></div>
+  <div class="pill">🔥 <span class="num" id="hud-streak">0</span></div>
+  <div id="xpwrap">
+    <div id="xplabel">Curious Newcomer</div>
+    <div id="xpbar"><div id="xpfill"></div></div>
+  </div>
+  <button class="iconbtn" id="btn-cards" title="Conversation cards">🃏</button>
+  <button class="iconbtn" id="btn-badges" title="Badges">🏅</button>
+  <button class="iconbtn" id="btn-info" title="About this game">ℹ️</button>
+  <button class="iconbtn" id="btn-sound" title="Sound on/off">🔊</button>
+</header>
+
+<!-- SPLASH -->
+<section class="screen" id="sc-splash">
+  <span class="kicker">A game for parents of K–12 kids</span>
+  <h1>The <em>AI Talk</em></h1>
+  <p class="tagline">Your kids are growing up with AI. Fifteen minutes here and you'll be ready
+    for the questions they ask at dinner — myths, chatbots, deepfakes, privacy, all of it.</p>
+  <div id="mocha-splash"></div>
+  <div class="namebox">
+    <input id="nameinput" maxlength="18" placeholder="Your first name" autocomplete="off">
+    <button class="btn btn-primary" id="btn-start">☕ Pour a cup &amp; start</button>
+  </div>
+  <p class="smallnote">No sign-ups. Nothing you type leaves this device.</p>
+</section>
+
+<!-- FRIDGE HUB -->
+<section class="screen hidden" id="sc-hub">
+  <div class="hub-head">
+    <h2>The Family Fridge</h2>
+    <p class="hub-sub">Pick a magnet. Each one is a 8-question mission — finish it to pin new
+      <b>Conversation Cards</b> to the fridge.</p>
+  </div>
+  <div class="fridge">
+    <div class="fridge-top">
+      <div class="polaroid">
+        <div class="photo">👨‍👩‍👧‍👦</div>
+        <div class="cap" id="pol-cap">Team You</div>
+      </div>
+      <button class="sticky" id="sticky-cards">
+        <span class="big"><span id="sticky-count">0</span>/15</span>
+        conversation cards pinned — tap to read your deck 📌
+      </button>
+    </div>
+    <div class="fridge-line"></div>
+    <div class="magnets" id="magnets"></div>
+    <div class="mini-cards" id="mini-cards" title="Your conversation cards"></div>
+  </div>
+  <div class="hub-actions">
+    <button class="btn btn-ghost" id="btn-view-cards">🃏 My cards</button>
+    <button class="btn btn-rose hidden" id="btn-cert">🎓 Claim your certificate</button>
+  </div>
+</section>
+
+<!-- MISSION INTRO -->
+<section class="screen hidden" id="sc-intro">
+  <div class="intro-card">
+    <div id="mocha-intro"></div>
+    <span class="m-topic" id="intro-topic"></span>
+    <h2 id="intro-title"></h2>
+    <p id="intro-text"></p>
+    <div style="margin-top:20px">
+      <button class="btn btn-primary" id="btn-play">Let's do this →</button>
+    </div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section class="screen hidden" id="sc-game">
+  <div class="gametop">
+    <button class="iconbtn" id="btn-quit" title="Back to fridge">🧲</button>
+    <span class="m-label" id="game-label"></span>
+    <div class="dots" id="dots"></div>
+  </div>
+  <div class="q-card">
+    <span class="scenario-tag hidden" id="scen-tag">Your kid says…</span>
+    <div class="q-text" id="q-text"></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback">
+      <div class="verdict" id="verdict"></div>
+      <p class="why" id="why"></p>
+      <div class="tip hidden" id="tip"></div>
+    </div>
+  </div>
+  <div class="game-actions">
+    <button class="btn btn-primary hidden" id="btn-next">Next →</button>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="screen hidden" id="sc-results">
+  <div id="mocha-results"></div>
+  <div class="stars-row" id="stars-row"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+  <div class="result-praise" id="result-praise"></div>
+  <div class="statgrid">
+    <div class="stat"><div class="v" id="r-correct">0</div><div class="l">Correct</div></div>
+    <div class="stat"><div class="v" id="r-streak">0</div><div class="l">Best streak</div></div>
+    <div class="stat"><div class="v" id="r-points">0</div><div class="l">Points</div></div>
+  </div>
+  <div class="unlock-strip" id="unlock-strip"></div>
+  <div class="hub-actions">
+    <button class="btn btn-ghost" id="btn-replay">↻ Replay</button>
+    <button class="btn btn-primary" id="btn-tohub">🧲 Back to the fridge</button>
+  </div>
+</section>
+
+<!-- CONVERSATION CARDS -->
+<section class="screen hidden" id="sc-cards">
+  <h2>Your Conversation Deck</h2>
+  <p class="cards-sub">Real prompts to try at dinner, in the car, or at bedtime.
+    Finish missions to unlock all 15 — then print the deck and stick it on the real fridge.</p>
+  <div id="print-zone"><div class="deck" id="deck"></div></div>
+  <div class="cards-actions">
+    <button class="btn btn-ghost" id="btn-cards-back">← Back</button>
+    <button class="btn btn-primary" id="btn-print">🖨️ Print my deck</button>
+  </div>
+</section>
+
+<!-- CERTIFICATE -->
+<section class="screen hidden" id="sc-cert">
+  <h2>You did the homework 🎓</h2>
+  <div class="cert">
+    <div class="c-kicker">The AI Talk · Family Edition</div>
+    <h3>Certified AI-Ready Parent</h3>
+    <p>This certifies that</p>
+    <div class="c-name" id="cert-name">Explorer</div>
+    <p>completed all five missions — myths, kid conversations, scam defense,
+      family privacy, and AI jargon — and is officially ready for dinner-table AI questions.</p>
+    <div class="c-stats">
+      <span id="cert-stars">⭐ 0/15</span>
+      <span id="cert-badges">🏅 0</span>
+      <span id="cert-cards">🃏 0/15</span>
+    </div>
+    <p><b>Tonight's assignment:</b> pick one card from your deck and ask it out loud.</p>
+    <div class="c-date" id="cert-date"></div>
+  </div>
+  <div class="hub-actions">
+    <button class="btn btn-ghost" id="btn-cert-back">← Back</button>
+    <button class="btn btn-primary" id="btn-cert-print">🖨️ Print</button>
+  </div>
+</section>
+
+<div id="toasts"></div>
+<canvas id="confetti"></canvas>
+
+<!-- BADGES MODAL -->
+<div class="modal hidden" id="modal-badges">
+  <div class="modal-box">
+    <h3>🏅 Your badges</h3>
+    <div class="badge-grid" id="badge-grid"></div>
+    <button class="btn btn-primary modal-close" data-close="modal-badges">Done</button>
+  </div>
+</div>
+
+<!-- INFO MODAL -->
+<div class="modal hidden" id="modal-info">
+  <div class="modal-box">
+    <h3>ℹ️ About The AI Talk</h3>
+    <p>This game gives parents a working grasp of the AI topics kids actually bring home:
+      how AI tools really work (and their limits), how to respond when your kid mentions AI —
+      with curiosity instead of panic — how to spot AI-powered scams and fakes, what your family
+      should keep private, and the vocabulary teachers and kids are using.</p>
+    <p>Every question ends with a <b>“Try this tonight”</b> tip, and missions unlock a printable
+      deck of 15 conversation starters. The goal isn't to make you a computer scientist —
+      it's to make the next conversation with your kid easier and better.</p>
+    <p>Nothing is collected or sent anywhere: your name, score, and cards are saved only in
+      this browser on this device.</p>
+    <button class="btn btn-primary modal-close" data-close="modal-info">Got it</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- SOUND (all synthesized, warm marimba-ish) ---------------- */
+const Sound = (() => {
+  let ctx = null;
+  const ac = () => { if(!ctx){ const A = window.AudioContext || window.webkitAudioContext; if(A) ctx = new A(); } if(ctx && ctx.state==='suspended') ctx.resume(); return ctx; };
+  function tone(freq, t0, dur, type='sine', vol=0.16){
+    const c = ac(); if(!c || S.muted) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, c.currentTime + t0);
+    g.gain.linearRampToValueAtTime(vol, c.currentTime + t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + t0 + dur);
+    o.connect(g).connect(c.destination);
+    o.start(c.currentTime + t0); o.stop(c.currentTime + t0 + dur + 0.05);
+  }
+  return {
+    click(){ tone(660, 0, .09, 'triangle', .1); },
+    flip(){ tone(420, 0, .07, 'sine', .09); tone(560, .05, .08, 'sine', .09); },
+    correct(){ [523,659,784].forEach((f,i)=>tone(f, i*.09, .3, 'sine', .15)); },
+    wrong(){ tone(220, 0, .28, 'sine', .13); tone(180, .1, .3, 'sine', .1); },
+    star(){ tone(880, 0, .2, 'sine', .14); tone(1174, .1, .3, 'sine', .12); },
+    card(){ [784,988,1175,1568].forEach((f,i)=>tone(f, i*.07, .22, 'sine', .12)); },
+    badge(){ [659,784,988].forEach((f,i)=>tone(f, i*.08, .3, 'triangle', .12)); },
+    fanfare(){ [523,659,784,1046,784,1046].forEach((f,i)=>tone(f, i*.12, .34, 'triangle', .14)); },
+    sip(){ tone(300, 0, .12, 'sine', .08); tone(340, .1, .14, 'sine', .07); }
+  };
+})();
+
+/* ---------------- CONFETTI ---------------- */
+const Confetti = (() => {
+  const cv = $('confetti'), cx = cv.getContext('2d');
+  let parts = [], raf = null;
+  function size(){ cv.width = innerWidth; cv.height = innerHeight; }
+  addEventListener('resize', size); size();
+  const COLORS = ['#FFB454','#EF6F8B','#8FD0A0','#7FB3E8','#FFD98E','#F07153'];
+  function burst(x, y, n=26){
+    if(REDUCED) return;
+    for(let i=0;i<n;i++){
+      parts.push({x, y, vx:(Math.random()-.5)*9, vy:-Math.random()*8-3,
+        g:.3, s:Math.random()*7+4, r:Math.random()*Math.PI,
+        vr:(Math.random()-.5)*.3, c:COLORS[(Math.random()*COLORS.length)|0], life:70+Math.random()*30});
+    }
+    if(!raf) loop();
+  }
+  function loop(){
+    raf = requestAnimationFrame(loop);
+    cx.clearRect(0,0,cv.width,cv.height);
+    parts = parts.filter(p => p.life-- > 0);
+    if(!parts.length){ cancelAnimationFrame(raf); raf = null; return; }
+    for(const p of parts){
+      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.r += p.vr;
+      cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r);
+      cx.fillStyle = p.c; cx.globalAlpha = Math.min(1, p.life/40);
+      cx.fillRect(-p.s/2, -p.s/2, p.s, p.s*0.6);
+      cx.restore();
+    }
+  }
+  return { burst, center(n=60){ burst(innerWidth/2, innerHeight*0.35, n); } };
+})();
+
+/* ---------------- MOCHA THE MUG ---------------- */
+function mochaSVG(mood='happy', w=130){
+  const face = {
+    happy:   {eyes:'<circle cx="52" cy="78" r="5" fill="#3A2410"/><circle cx="86" cy="78" r="5" fill="#3A2410"/>', mouth:'<path d="M56 92 Q69 102 82 92" stroke="#3A2410" stroke-width="4.5" fill="none" stroke-linecap="round"/>'},
+    excited: {eyes:'<path d="M45 76 l8 -6 l8 6" stroke="#3A2410" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M77 76 l8 -6 l8 6" stroke="#3A2410" stroke-width="4.5" fill="none" stroke-linecap="round"/>', mouth:'<ellipse cx="69" cy="94" rx="11" ry="8" fill="#3A2410"/><ellipse cx="69" cy="91" rx="7" ry="4" fill="#B96F14"/>'},
+    thinking:{eyes:'<circle cx="52" cy="76" r="5" fill="#3A2410"/><circle cx="86" cy="76" r="5" fill="#3A2410"/>', mouth:'<path d="M58 94 Q69 90 80 94" stroke="#3A2410" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="102" cy="52" r="4" fill="#E9D6C4"/><circle cx="112" cy="40" r="6" fill="#E9D6C4"/>'},
+    oops:    {eyes:'<path d="M46 74 l12 6 M58 74 l-12 6" stroke="#3A2410" stroke-width="4" stroke-linecap="round"/><path d="M80 74 l12 6 M92 74 l-12 6" stroke="#3A2410" stroke-width="4" stroke-linecap="round"/>', mouth:'<ellipse cx="69" cy="95" rx="8" ry="6" fill="#3A2410"/>'}
+  }[mood] || {};
+  return `<svg viewBox="0 0 140 130" width="${w}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mocha the coffee mug, feeling ${mood}">
+    <path class="steam" d="M52 34 q6 -8 0 -16 q-6 -8 0 -14"/>
+    <path class="steam s2" d="M70 32 q6 -8 0 -16 q-6 -8 0 -14"/>
+    <path class="steam s3" d="M88 34 q6 -8 0 -16 q-6 -8 0 -14"/>
+    <path d="M104 62 q26 -2 24 20 q-2 20 -26 18" fill="none" stroke="#C74B3A" stroke-width="10" stroke-linecap="round"/>
+    <rect x="30" y="42" width="78" height="76" rx="18" fill="#F07153"/>
+    <rect x="30" y="42" width="78" height="14" rx="7" fill="#FBD9C8"/>
+    <ellipse cx="69" cy="46" rx="34" ry="7" fill="#6B3226"/>
+    <ellipse cx="69" cy="45" rx="28" ry="5" fill="#8A4432"/>
+    ${face.eyes||''}${face.mouth||''}
+    <rect x="38" y="104" width="62" height="6" rx="3" fill="#C74B3A" opacity=".6"/>
+  </svg>`;
+}
+
+/* ---------------- CONTENT ---------------- */
+const LEVELS = ['Curious Newcomer','Myth Skeptic','Savvy Guardian','Digital Mentor','AI-Ready Parent'];
+const XP_PER_LEVEL = 120;
+const PRAISE = ['Nailed it! ☕','That\'s dinner-table ready!','Your kid would be impressed.','Sharp answer!','Exactly right.','You\'ve got this.','Smooth. Very smooth.','Parenting level: expert.'];
+const ENCOURAGE = ['Good instinct — here\'s the nuance.','Tricky one. Now you know!','That\'s the one most parents miss.','No worries — this is why we practice.','Close! The details matter here.'];
+
+const MISSIONS = [
+{ id:'myths', cls:'m-myths', emoji:'🔮', name:'Myth Meltdown', topic:'How AI really works', badge:'myth',
+  intro:'Half of what people say about AI at pickup time is wrong. Let\'s sort myth from fact — two buttons, no mercy.',
+  type:'mythfact',
+  items:[
+   {q:'“AI tools like ChatGPT actually understand what they\'re saying, the way a person does.”', c:['Myth 🙅','Fact ✅'], a:0,
+    why:'These tools predict likely next words from patterns in mountains of text. They can sound thoughtful without understanding, believing, or knowing anything.',
+    tip:'Ask your kid: “Do you think the chatbot knows what it\'s saying? How could we test it?” Great 10-minute experiment.'},
+   {q:'“An AI chatbot can confidently state things that are completely made up.”', c:['Myth 🙅','Fact ✅'], a:1,
+    why:'It\'s called a “hallucination” — fluent, confident, wrong. Fake citations, invented facts, wrong dates. Confidence is not accuracy.',
+    tip:'Make “catch the bot being wrong” a family sport. First one to verify a mistake picks dessert.'},
+   {q:'“Answers from AI are more objective than answers from people.”', c:['Myth 🙅','Fact ✅'], a:0,
+    why:'AI learns from human-made data — including human blind spots and biases. It reflects its training data, it doesn\'t rise above it.',
+    tip:'Ask together: “Who do you think wrote the stuff this AI learned from? Who might be missing?”'},
+   {q:'“Your family already uses AI daily — maps, autocorrect, spam filters, streaming recommendations.”', c:['Myth 🙅','Fact ✅'], a:1,
+    why:'AI isn\'t coming — it\'s been in your pocket for years. Naming it in everyday apps makes the whole topic less mysterious for kids.',
+    tip:'At dinner: “Name five places our family met AI today.” It\'s harder to stop at five.'},
+   {q:'“If a student uses AI on homework, that\'s automatically cheating.”', c:['Myth 🙅','Fact ✅'], a:0,
+    why:'It depends on how it\'s used and what the teacher allows. Brainstorming or checking grammar is different from submitting AI writing as your own.',
+    tip:'Look up the school\'s AI policy together — and if there isn\'t one, that\'s a great email to the teacher.'},
+   {q:'“AI can create realistic fake photos, voices, and videos of real people.”', c:['Myth 🙅','Fact ✅'], a:1,
+    why:'Voice cloning needs seconds of audio; image and video generators improve monthly. “Seeing is believing” is officially retired.',
+    tip:'Agree as a family: shocking video = check a trusted news source before sharing or panicking.'},
+   {q:'“Only kids who are into tech need to learn about AI.”', c:['Myth 🙅','Fact ✅'], a:0,
+    why:'AI shapes what every kid watches, reads, and believes — and how they\'ll work someday. It\'s a life skill now, like crossing the street.',
+    tip:'Frame it at home as “how the world works,” not “a computer thing.”'},
+   {q:'“What you type into a chatbot may be stored and used — so what your family shares matters.”', c:['Myth 🙅','Fact ✅'], a:1,
+    why:'Many services keep conversations and may use them to improve models, depending on settings. Treat chats as less private than they feel.',
+    tip:'Family rule: “Pause before you paste.” If you wouldn\'t put it on a postcard, think twice.'}
+  ]},
+{ id:'kidsays', cls:'m-kidsays', emoji:'💬', name:'Kid Says…', topic:'Conversations that work', badge:'talk',
+  intro:'Real lines kids say, three ways to respond. Pick the reply that keeps the conversation open — that\'s the whole secret.',
+  type:'scenario',
+  items:[
+   {q:'“I used ChatGPT to write my history essay.”', c:['“That\'s cheating. Hand over the laptop.”','“Interesting — walk me through how you used it. What did it get right? What did you fix?”','“Whatever, as long as it\'s done.”'], a:1,
+    why:'Curiosity keeps kids honest. Asking how they used it separates tool-use from copying — and shows you where the real learning stopped.',
+    tip:'The magic phrase is “walk me through it.” It works for essays, apps, and everything else.'},
+   {q:'“My friend has an AI girlfriend app. It\'s kind of cool?”', c:['“Delete your friend\'s number.”','“That\'s ridiculous. Robots aren\'t girlfriends.”','“What do you think makes it fun to talk to? Did you know it\'s designed to keep you chatting?”'], a:2,
+    why:'Mockery ends the conversation; curiosity opens it. Kids can analyze how these apps are engineered to feel like friends — once someone asks.',
+    tip:'Ask: “What does that app want from its users?” Kids are great at spotting design tricks once invited to.'},
+   {q:'“Is this video real? Everyone at school is sharing it.”', c:['“Let\'s figure it out together — who posted it, and do any real news sites show it?”','“If everyone\'s sharing it, it\'s probably real.”','“Don\'t believe anything on the internet.”'], a:0,
+    why:'“Trust nothing” is as unhelpful as “trust everything.” Checking the source and looking for confirmation elsewhere is a skill they\'ll reuse forever.',
+    tip:'Teach the move, not the answer: open a new tab, search the claim, see who else reports it.'},
+   {q:'“The AI said it, so it must be true.”', c:['“Never trust AI. It\'s all lies.”','“AI sounds confident even when it\'s wrong. Pick one claim — let\'s fact-check it together right now.”','“Sure, AI knows everything.”'], a:1,
+    why:'A two-minute live fact-check teaches more than a lecture. Let them catch the confident machine being wrong once — it sticks.',
+    tip:'Tonight: ask a chatbot about something your family knows deeply (your town, your team). Hunt for the error together.'},
+   {q:'“My teacher uses AI to check our essays. That\'s so unfair!”', c:['“Teachers know best. Don\'t complain.”','“Ugh, teachers are lazy now.”','“Sounds frustrating. What worries you about it? Let\'s write down questions to ask about how it\'s used.”'], a:2,
+    why:'Validate the feeling, then turn it into agency. Kids asking schools good questions about AI is exactly the literacy we want.',
+    tip:'Good questions to send: What tool? What does it decide? Can a human review it?'},
+   {q:'“Can I put my face in this AI filter app? Everyone\'s doing it.”', c:['“Sure, it\'s just a filter.”','“Let\'s check what the app does with photos first — then we\'ll decide together.”','“Absolutely not. Filters are dangerous.”'], a:1,
+    why:'A flat “no” teaches nothing and invites sneaking. Checking what the app collects — together — builds the habit you actually want.',
+    tip:'The 60-second check: search “[app name] privacy” together. What does it keep? Can you delete it?'},
+   {q:'“I\'m scared AI will take all the jobs.”', c:['“It probably will. The future is bleak.”','“Don\'t be silly, that won\'t happen.”','“Some jobs will change a lot — that\'s real. What do you love doing that a machine would be bad at?”'], a:2,
+    why:'Neither doom nor dismissal helps. Acknowledging change while steering toward their strengths turns anxiety into a real conversation.',
+    tip:'Explore together how AI is changing a job they admire — ask someone who does it, or look it up side by side.'},
+   {q:'Your 6-year-old asks: “Is Alexa alive? She talks to me.”', c:['“Yes, she\'s a little person in the speaker.”','“Great question! It\'s a program that recognizes words. Want to test what it can\'t do?”','“Don\'t talk to it, then.”'], a:1,
+    why:'Little kids naturally treat talking things as alive. Testing its limits together (“ask it how it feels about Tuesday”) makes the idea concrete and fun.',
+    tip:'Play “stump the speaker” — kids discover the seams of the machine on their own.'}
+  ]},
+{ id:'scam', cls:'m-scam', emoji:'🛡️', name:'Scam Shield', topic:'Deepfakes & family safety', badge:'scam',
+  intro:'AI has given scammers new tools — cloned voices, fake videos, perfect phishing. Learn the red flags before they call your house.',
+  type:'quiz',
+  items:[
+   {q:'A caller sounds exactly like your daughter, crying: “Mom, I\'m in trouble — send money now, don\'t tell Dad!” What\'s the strongest move?', c:['Send money fast — she sounded real','Hang up and call her actual number; use your family code word','Ask the caller personal questions'], a:1,
+    why:'Voice cloning needs seconds of audio from social media. Urgency + secrecy + payment is the scam trifecta. Verifying on a known number defeats it every time.',
+    tip:'Set a family code word this week. If a “family emergency” call can\'t say it, it\'s fake.'},
+   {q:'An email from “the school” asks you to click a link and re-enter your password. The sender is school-portal-help@mail-secure-info.net. This is…', c:['Normal IT procedure','Phishing — verify through the school\'s official site or office','Fine if the logo looks right'], a:1,
+    why:'AI has made phishing emails flawless — perfect grammar, real logos. The tell is the request (re-enter password) and the off-brand sender address.',
+    tip:'House rule: never log in from an email link. Type the site address yourself or use the official app.'},
+   {q:'A video shows a famous billionaire personally promising to double any money you send to a crypto site. Most likely…', c:['A generous celebrity','A deepfake investment scam','A misunderstood news clip'], a:1,
+    why:'Deepfaked celebrity endorsements are among the most common AI scams. Nobody real doubles your money for sending it somewhere.',
+    tip:'Teach the shortcut: “If it\'s money + urgency + a celebrity, it\'s a scam until proven otherwise.”'},
+   {q:'A text says: “Your package is on hold. Pay a $1.99 redelivery fee here.” You…', c:['Pay — it\'s only $1.99','Delete it; check deliveries in the courier\'s real app','Reply to ask which package'], a:1,
+    why:'The fee isn\'t the point — your card details are. Tiny amounts lower your guard. Replying confirms your number is live.',
+    tip:'Show your kids one of these texts when it arrives. Spotting them together is free training.'},
+   {q:'Which of these actually protects your family from voice-clone scams?', c:['A secret family code word for emergencies','Never answering the phone again','Warning relatives that AI is scary'], a:0,
+    why:'A shared code word is simple, free, and defeats even a perfect voice clone. Fear without a plan protects no one.',
+    tip:'Pick something silly and memorable at dinner tonight. Grandparents included — they\'re targeted most.'},
+   {q:'You suspect a photo is AI-generated. Which clue is most telling?', c:['It\'s in black and white','Garbled text on signs, warped hands or logos, mismatched lighting','It has a lot of likes'], a:1,
+    why:'Generators still fumble fine structure: lettering, fingers, jewelry, reflections, shadows that disagree. Popularity proves nothing.',
+    tip:'Play “real or AI” with your kid using an online quiz — they\'re often better at it, and that\'s a great conversation.'},
+   {q:'A shocking news video is going viral. The best way to verify it is…', c:['Judge how realistic it looks','See if multiple trusted news outlets report the same event','Check the comments'], a:1,
+    why:'Fakes now look flawless, so your eyes can\'t be the test. Confirmation from independent, credible sources is the reliable check.',
+    tip:'Model it out loud: “Big if true — let\'s see who else is reporting it.” Kids copy what they watch you do.'},
+   {q:'Grandpa gets a call: his “grandson” is in jail and needs bail paid in gift cards tonight. The giveaway is…', c:['Jails don\'t call at night','Gift cards + urgency + secrecy — no real authority is paid in gift cards','The grandson\'s voice'], a:1,
+    why:'Voice can be cloned; the payment method can\'t hide. No court, agency, or hospital accepts gift cards. That request alone ends the question.',
+    tip:'Have the “gift card = scam” chat with grandparents. One sentence can save their savings.'}
+  ]},
+{ id:'privacy', cls:'m-privacy', emoji:'🔒', name:'Privacy Patrol', topic:'What your family shares', badge:'privacy',
+  intro:'Chatbots and apps feel private — like texting a friend. They\'re not. Let\'s practice what to share, what to strip out, and what to keep home.',
+  type:'quiz',
+  items:[
+   {q:'You want a chatbot\'s help planning carpool. Typing your kid\'s full name, school, and weekly schedule is…', c:['Fine — it\'s just logistics','Risky — ask the same question with the identifying details removed','Required for a good answer'], a:1,
+    why:'“Pickup for an 8-year-old, school at 3pm” works exactly as well as real names and places. The answer quality is identical; the exposure isn\'t.',
+    tip:'Teach the swap trick: replace names with “my kid,” schools with “school.” Same help, no footprint.'},
+   {q:'Asking a chatbot for dinner ideas from what\'s in your fridge is…', c:['A privacy risk','Totally fine — nothing identifies anyone','Illegal in some states'], a:1,
+    why:'Not everything is a privacy problem! Generic questions with no personal details are exactly what these tools are for. Balance beats paranoia.',
+    tip:'Show kids both modes: “Watch me ask this safely” is more powerful than “never use it.”'},
+   {q:'Your kid\'s lab results came back confusing. Uploading the full document to a chatbot for a “diagnosis” is…', c:['Smart and efficient','A bad idea — health records are maximum-sensitivity; ask about the condition generally instead, and call the doctor','Fine if you delete the chat after'], a:1,
+    why:'Medical records carry names, IDs, and history, and AI can\'t diagnose your child. Asking general questions about a condition — with zero identifying info — is the safer way to get oriented before the doctor call.',
+    tip:'Good pattern: “Explain what X test measures” — not “here is my child\'s file.”'},
+   {q:'First day of school! Posting a public photo of your kid holding a sign with their full name, teacher, and school is…', c:['Adorable and harmless','Oversharing — it hands identity and location details to anyone, and photos can train recognition systems','Only risky for celebrities'], a:1,
+    why:'That one photo bundles name + face + daily location. Crop the school name, skip the full name, or share privately with family instead.',
+    tip:'The re-check: “Could a stranger find my kid with what\'s in this post?” If yes, trim it.'},
+   {q:'A fun app wants to scan your family photos to make cartoon avatars. Before uploading, the smart move is…', c:['Upload — everyone\'s doing it','Skim what it says happens to photos: kept? used for training? deletable?','Use only your least favorite photos'], a:1,
+    why:'Some apps delete photos; others keep them or use them to train systems. Sixty seconds of checking beats years of your family\'s faces in someone\'s dataset.',
+    tip:'Do the check with your kid watching. The habit transfers to every app they\'ll ever install.'},
+   {q:'There\'s a smart speaker in your kid\'s bedroom. A reasonable step is…', c:['Rip it out tonight','Review its settings together — what\'s stored, how to delete recordings, when the mic is on','Assume it\'s off when quiet'], a:1,
+    why:'Panic isn\'t a privacy strategy; settings are. Reviewing them together teaches kids that devices are configurable, not magic.',
+    tip:'Make it a 10-minute “settings safari”: find the mute button, play a stored recording, delete it together.'},
+   {q:'Your kid uses an AI homework helper. The privacy-smart habit is…', c:['Paste the question, never their name, school, or student ID','Include their student ID so answers are personalized','Let the app figure out who they are'], a:0,
+    why:'The math problem needs zero identity to solve. Separating the task from the person is the core privacy skill for the AI era.',
+    tip:'One-liner for kids: “The bot needs your question, not your name.”'},
+   {q:'Which family rule actually works for AI apps and chatbots?', c:['“Never use any AI, ever”','“Pause before you paste — would this identify or embarrass someone we love?”','“Anything goes, it\'s all public anyway”'], a:1,
+    why:'Bans break the first time they\'re inconvenient. A quick self-check question travels with your kid to every app, forever.',
+    tip:'Put it on the actual fridge: PAUSE BEFORE YOU PASTE. (You\'ll unlock the card for it.)'}
+  ]},
+{ id:'jargon', cls:'m-jargon', emoji:'🗝️', name:'Jargon Buster', topic:'Speak your kid\'s language', badge:'jargon',
+  intro:'Kids and teachers toss around AI words like confetti. Decode the big ones and you can follow — and lead — the conversation.',
+  type:'quiz',
+  items:[
+   {q:'An “algorithm” is basically…', c:['A robot brain with opinions','A step-by-step recipe a computer follows','A type of computer virus'], a:1,
+    why:'That\'s it — a recipe. “The algorithm chose this video” means “a recipe using your past behavior picked it.” Demystified.',
+    tip:'Ask your kid: “What ingredients do you think YouTube\'s recipe uses to pick your next video?”'},
+   {q:'When people say an AI “hallucinated,” they mean…', c:['It saw spooky images','It confidently made something up','It crashed'], a:1,
+    why:'Hallucinations are fluent fabrications — fake facts, invented sources — delivered in a perfectly confident tone. The #1 word to know for homework talk.',
+    tip:'Ask: “Has an AI ever hallucinated at you? How did you catch it?” Great respect-builder both ways.'},
+   {q:'“Training data” is…', c:['The examples an AI learned patterns from','The AI\'s workout schedule','A file you download to make AI smarter'], a:0,
+    why:'AI is shaped by its examples like a chef by every meal they\'ve tasted. Weird gaps in the examples become weird gaps in the AI.',
+    tip:'Dinner question: “If an AI only ever read comments online, what would it think people are like?”'},
+   {q:'An LLM (large language model) is…', c:['A robot that browses the web for truth','A program trained on huge amounts of text to predict the next word, really well','A law degree for machines'], a:1,
+    why:'Next-word prediction at massive scale produces startlingly capable — and startlingly confident — text. Knowing this explains both the magic and the mistakes.',
+    tip:'Party trick: start a sentence and have everyone guess the next word. Congratulations, you\'re all language models.'},
+   {q:'A “prompt” is…', c:['The AI\'s answer','What you type to tell the AI what you want','A paid upgrade'], a:1,
+    why:'The prompt is the steering wheel. Clearer, more specific prompts get better results — a genuinely useful skill your kid may already have.',
+    tip:'Have your kid teach YOU to write a better prompt. Kids remember what they teach.'},
+   {q:'A “recommendation algorithm” mostly optimizes for…', c:['What\'s best for your kid\'s development','Keeping people watching and engaging','Alphabetical order'], a:1,
+    why:'Feeds are tuned for attention, not wellbeing. Naming that out loud is the single most useful media-literacy fact in your house.',
+    tip:'Ask: “What does the app get when you keep scrolling?” Watch the gears turn.'},
+   {q:'A “deepfake” is…', c:['A very deep insult','AI-made fake video or audio of a real person','An underwater photo filter'], a:1,
+    why:'The word every family needs. Deepfakes power scams, fake celebrity ads, and fake “evidence” — and they\'re getting cheap and easy.',
+    tip:'Pair it with your code word plan from Scam Shield — the two go together.'},
+   {q:'Your kid says “the algorithm KNOWS me.” What\'s really happening?', c:['The app is psychic','It matches their behavior against patterns from millions of users','A person is watching their account'], a:1,
+    why:'It feels like mind-reading; it\'s pattern-matching at scale. “People who watched what you watched also liked…” — that\'s the whole trick.',
+    tip:'Try it live: search something unusual together, then watch the recommendations shift. Instant lesson.'}
+  ]}
+];
+
+const CARDS = [
+ {id:1, e:'🤖', t:'The Confidence Check', p:'Ask your kid: “Has AI ever told you something wrong? How did you catch it?”', un:{m:'myths'}},
+ {id:2, e:'🔍', t:'Five Sightings', p:'At dinner: “Name five places our family met AI today.” No repeats allowed.', un:{m:'myths'}},
+ {id:3, e:'📝', t:'The Honest Essay', p:'Ask: “Where\'s the line between AI helping with homework and AI doing it for you?”', un:{m:'kidsays'}},
+ {id:4, e:'🎣', t:'Design Detective', p:'Ask: “What does your favorite app want you to keep doing? How can you tell?”', un:{m:'kidsays'}},
+ {id:5, e:'🕵️', t:'Real or Not', p:'Find one image online together and hunt for three clues that it\'s real — or AI-made.', un:{m:'scam'}},
+ {id:6, e:'🔑', t:'Family Code Word', p:'Invent a secret family password for emergency calls. Make it silly. Tell the grandparents.', un:{m:'scam'}},
+ {id:7, e:'⏸️', t:'Pause Before You Paste', p:'Agree on one thing your family never shares with an app or chatbot. Put it on the real fridge.', un:{m:'privacy'}},
+ {id:8, e:'🤝', t:'The Data Trade', p:'Ask: “This app is free. What do you think it gets from us in return?”', un:{m:'privacy'}},
+ {id:9, e:'🎓', t:'Translate It', p:'Have your kid teach YOU one AI term. Kids remember what they teach — and love the role reversal.', un:{m:'jargon'}},
+ {id:10,e:'🔮', t:'Robot or Recipe?', p:'For younger kids: “Is Alexa alive? How could we find out?” Then go stump the speaker together.', un:{m:'jargon'}},
+ {id:11,e:'🏆', t:'The Champion\'s Question', p:'Ask: “What\'s one thing you wish adults understood about how you use AI?” Then just listen.', un:{th:'threestar'}},
+ {id:12,e:'🔥', t:'Hot Streak', p:'Rapid-fire round: each person names one way AI helped and one way it annoyed them this week.', un:{th:'streak5'}},
+ {id:13,e:'💡', t:'Dream It', p:'“If you could build any AI to help our family, what would it do?” Design it out loud together.', un:{th:'allmissions'}},
+ {id:14,e:'💭', t:'Worry Swap', p:'Trade one worry and one hope about AI. Parent goes first — honesty is contagious.', un:{th:'allmissions'}},
+ {id:15,e:'📅', t:'The Weekly Check-In', p:'Pick one night a week to swap the coolest or weirdest AI thing you each saw. Keep it going.', un:{th:'allmissions'}}
+];
+
+const BADGES = [
+ {id:'first',   e:'☕', name:'Ice Breaker',      d:'Finish your first mission'},
+ {id:'myth',    e:'🔮', name:'Myth Slayer',      d:'Complete Myth Meltdown'},
+ {id:'talk',    e:'💬', name:'Talk Whisperer',   d:'Complete Kid Says…'},
+ {id:'scam',    e:'🛡️', name:'Scam Blocker',     d:'Complete Scam Shield'},
+ {id:'privacy', e:'🔒', name:'Privacy Pro',      d:'Complete Privacy Patrol'},
+ {id:'jargon',  e:'🗝️', name:'Jargon Genius',    d:'Complete Jargon Buster'},
+ {id:'streak5', e:'🔥', name:'On a Roll',        d:'Get 5 correct in a row'},
+ {id:'perfect', e:'💯', name:'Perfectionist',    d:'Score 100% on any mission'},
+ {id:'deck',    e:'🃏', name:'Card Collector',   d:'Pin all 15 conversation cards'},
+ {id:'ready',   e:'🎓', name:'AI-Ready Parent',  d:'Complete all five missions'}
+];
+
+/* ---------------- STATE ---------------- */
+const S = { name:'Explorer', started:false, xp:0, score:0, stars:{}, badges:[], done:[], cards:[], bestStreak:0, muted:false };
+async function saveState(){
+  const json = JSON.stringify(S);
+  try{ if(window.storage && window.storage.set){ await window.storage.set('aitalk-progress', json); return; } }catch(e){}
+  try{ localStorage.setItem('aitalk-progress', json); }catch(e){}
+}
+async function loadState(){
+  try{
+    if(window.storage && window.storage.get){
+      const r = await window.storage.get('aitalk-progress');
+      if(r && r.value){ Object.assign(S, JSON.parse(r.value)); return; }
+    }
+  }catch(e){}
+  try{
+    const raw = localStorage.getItem('aitalk-progress');
+    if(raw){ Object.assign(S, JSON.parse(raw)); }
+  }catch(e){ /* first visit — totally fine */ }
+}
+
+/* ---------------- UI HELPERS ---------------- */
+const SCREENS = ['sc-splash','sc-hub','sc-intro','sc-game','sc-results','sc-cards','sc-cert'];
+function showScreen(id){ SCREENS.forEach(s => $(s).classList.toggle('hidden', s!==id)); scrollTo({top:0,behavior:'instant'}); }
+function updateHUD(){
+  $('hud-score').textContent = S.score;
+  $('hud-streak').textContent = G.streak || 0;
+  const lvl = Math.min(LEVELS.length-1, Math.floor(S.xp / XP_PER_LEVEL));
+  $('xplabel').textContent = LEVELS[lvl];
+  const pct = lvl >= LEVELS.length-1 ? 100 : (S.xp % XP_PER_LEVEL) / XP_PER_LEVEL * 100;
+  $('xpfill').style.width = pct + '%';
+  $('btn-sound').textContent = S.muted ? '🔇' : '🔊';
+}
+function toast(title, sub, emoji='🎉'){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<span style="font-size:1.4rem">${emoji}</span><span>${title}<span class="t-sub">${sub||''}</span></span>`;
+  $('toasts').appendChild(t);
+  setTimeout(() => { t.style.transition='opacity .4s, transform .4s'; t.style.opacity='0'; t.style.transform='translateX(40px)'; setTimeout(()=>t.remove(), 420); }, 3400);
+}
+function award(badgeId){
+  if(S.badges.includes(badgeId)) return;
+  const b = BADGES.find(x=>x.id===badgeId); if(!b) return;
+  S.badges.push(badgeId);
+  Sound.badge(); toast(`Badge: ${b.name}`, b.d, b.e); Confetti.center(30);
+  saveState();
+}
+function unlockCard(id){
+  if(S.cards.includes(id)) return false;
+  const c = CARDS.find(x=>x.id===id); if(!c) return false;
+  S.cards.push(id);
+  Sound.card(); toast(`Card pinned: ${c.t}`, 'Added to your conversation deck', c.e);
+  if(S.cards.length >= CARDS.length) award('deck');
+  saveState();
+  return true;
+}
+function checkCardUnlocks(trigger){
+  const newly = [];
+  for(const c of CARDS){
+    if(S.cards.includes(c.id)) continue;
+    const u = c.un;
+    let ok = false;
+    if(u.m && trigger.mission === u.m) ok = true;
+    if(u.th === 'threestar' && trigger.threestar) ok = true;
+    if(u.th === 'streak5' && trigger.streak5) ok = true;
+    if(u.th === 'allmissions' && S.done.length >= MISSIONS.length) ok = true;
+    if(ok && unlockCard(c.id)) newly.push(c);
+  }
+  return newly;
+}
+function ptsFloat(x, y, txt){
+  if(REDUCED) return;
+  const el = document.createElement('div');
+  el.className='ptsfloat'; el.textContent = txt;
+  el.style.left = x+'px'; el.style.top = y+'px';
+  document.body.appendChild(el); setTimeout(()=>el.remove(), 1000);
+}
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* warm bokeh */
+(function blips(){
+  if(REDUCED) return;
+  for(let i=0;i<10;i++){
+    const b = document.createElement('div');
+    b.className='blip';
+    const s = 14 + Math.random()*44;
+    b.style.width = b.style.height = s+'px';
+    b.style.left = Math.random()*100+'vw';
+    b.style.bottom = '-60px';
+    b.style.animationDuration = (16+Math.random()*18)+'s';
+    b.style.animationDelay = (-Math.random()*20)+'s';
+    document.body.appendChild(b);
+  }
+})();
+
+/* ---------------- FRIDGE HUB ---------------- */
+function renderHub(){
+  $('pol-cap').textContent = `Team ${S.name}`;
+  const wrap = $('magnets'); wrap.innerHTML='';
+  for(const m of MISSIONS){
+    const stars = S.stars[m.id] || 0;
+    const btn = document.createElement('button');
+    btn.className = `magnet ${m.cls}` + (S.done.includes(m.id) ? ' done' : '');
+    btn.innerHTML = `<span class="m-emoji">${m.emoji}</span>
+      <span class="m-name">${m.name}</span>
+      <span class="m-topic">${m.topic}</span>
+      <span class="m-stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>`;
+    btn.addEventListener('click', () => { Sound.click(); openIntro(m); });
+    wrap.appendChild(btn);
+  }
+  $('sticky-count').textContent = S.cards.length;
+  const mc = $('mini-cards'); mc.innerHTML='';
+  for(const c of CARDS){
+    const owned = S.cards.includes(c.id);
+    const d = document.createElement('div');
+    d.className = 'mini-card' + (owned?'':' locked');
+    d.style.setProperty('--r', ((Math.random()*10)-5)+'deg');
+    d.textContent = owned ? c.e : '·';
+    mc.appendChild(d);
+  }
+  $('btn-cert').classList.toggle('hidden', S.done.length < MISSIONS.length);
+  updateHUD();
+}
+
+/* ---------------- GAME ENGINE ---------------- */
+const G = { mission:null, queue:[], idx:0, correct:0, streak:0, best:0, points:0 };
+function openIntro(m){
+  G.mission = m;
+  $('mocha-intro').innerHTML = mochaSVG('excited', 110);
+  $('intro-topic').textContent = m.topic;
+  $('intro-title').textContent = `${m.emoji} ${m.name}`;
+  $('intro-text').textContent = m.intro;
+  showScreen('sc-intro');
+}
+function startMission(){
+  G.queue = shuffle(G.mission.items);
+  G.idx = 0; G.correct = 0; G.streak = 0; G.best = 0; G.points = 0;
+  $('game-label').textContent = `${G.mission.emoji} ${G.mission.name}`;
+  const dots = $('dots'); dots.innerHTML='';
+  G.queue.forEach(() => { const d=document.createElement('div'); d.className='dot'; dots.appendChild(d); });
+  showScreen('sc-game');
+  renderQuestion();
+}
+function renderQuestion(){
+  const it = G.queue[G.idx];
+  Sound.flip();
+  [...$('dots').children].forEach((d,i)=> d.classList.toggle('on', i===G.idx));
+  $('scen-tag').classList.toggle('hidden', G.mission.type !== 'scenario');
+  $('q-text').textContent = it.q;
+  $('feedback').classList.remove('show');
+  $('tip').classList.add('hidden');
+  $('btn-next').classList.add('hidden');
+  const wrap = $('choices'); wrap.innerHTML='';
+  wrap.classList.toggle('two', it.c.length === 2);
+  const order = G.mission.type === 'mythfact' ? it.c.map((_,i)=>i) : shuffle(it.c.map((_,i)=>i));
+  for(const ci of order){
+    const b = document.createElement('button');
+    b.className = 'choice'; b.textContent = it.c[ci];
+    b.addEventListener('click', (ev) => answer(ci, b, ev));
+    wrap.appendChild(b);
+  }
+}
+function answer(ci, btn, ev){
+  const it = G.queue[G.idx];
+  const good = ci === it.a;
+  [...$('choices').children].forEach(b => { b.disabled = true; if(b!==btn) b.classList.add('dim'); });
+  const dot = $('dots').children[G.idx];
+  if(good){
+    G.correct++; G.streak++; G.best = Math.max(G.best, G.streak);
+    S.bestStreak = Math.max(S.bestStreak, G.streak);
+    const bonus = 25 * Math.max(0, Math.min(G.streak,5) - 1);
+    const pts = 100 + bonus;
+    G.points += pts; S.score += pts; S.xp += 12;
+    btn.classList.add('correct'); dot.classList.add('good');
+    Sound.correct();
+    Confetti.burst(ev.clientX || innerWidth/2, ev.clientY || innerHeight/2, 20);
+    ptsFloat((ev.clientX||innerWidth/2)-20, (ev.clientY||innerHeight/2)-30, `+${pts}`);
+    $('verdict').textContent = PRAISE[(Math.random()*PRAISE.length)|0];
+    $('verdict').className = 'verdict good';
+    if(G.streak === 5){ award('streak5'); checkCardUnlocks({streak5:true}); }
+  } else {
+    G.streak = 0;
+    btn.classList.add('wrong'); dot.classList.add('bad');
+    [...$('choices').children].forEach((b,i) => {
+      const orderIdx = b.textContent === it.c[it.a];
+      if(orderIdx) { b.classList.remove('dim'); b.classList.add('correct'); }
+    });
+    Sound.wrong();
+    $('verdict').textContent = ENCOURAGE[(Math.random()*ENCOURAGE.length)|0];
+    $('verdict').className = 'verdict bad';
+  }
+  $('why').textContent = it.why;
+  if(it.tip){ $('tip').innerHTML = `<b>💬 Try this tonight:</b> ${it.tip}`; $('tip').classList.remove('hidden'); }
+  $('feedback').classList.add('show');
+  $('btn-next').classList.remove('hidden');
+  $('btn-next').textContent = G.idx === G.queue.length-1 ? 'Finish ✔' : 'Next →';
+  updateHUD(); saveState();
+}
+function nextQuestion(){
+  Sound.click();
+  if(G.idx < G.queue.length - 1){ G.idx++; renderQuestion(); }
+  else finishMission();
+}
+function finishMission(){
+  const m = G.mission;
+  const pct = G.correct / G.queue.length;
+  const stars = pct >= 0.9 ? 3 : pct >= 0.65 ? 2 : pct >= 0.4 ? 1 : 0;
+  const firstTime = !S.done.includes(m.id);
+  S.stars[m.id] = Math.max(S.stars[m.id] || 0, stars);
+  if(stars > 0 && firstTime) S.done.push(m.id);
+  if(S.done.length === 1) award('first');
+  if(stars > 0) award(m.badge);
+  if(pct === 1) award('perfect');
+  if(S.done.length >= MISSIONS.length) award('ready');
+  const newCards = checkCardUnlocks({ mission: stars>0 ? m.id : null, threestar: stars===3 });
+  saveState();
+  /* render results */
+  $('mocha-results').innerHTML = mochaSVG(stars>=2 ? 'excited' : stars===1 ? 'happy' : 'oops', 120);
+  $('result-praise').textContent =
+    stars===3 ? 'Flawless. Go talk to your kid!' :
+    stars===2 ? 'Strong showing, parent.' :
+    stars===1 ? 'Solid start — worth one more cup.' :
+    'Tough round. Refill and retry!';
+  $('r-correct').textContent = `${G.correct}/${G.queue.length}`;
+  $('r-streak').textContent = G.best;
+  $('r-points').textContent = G.points;
+  const strip = $('unlock-strip'); strip.innerHTML='';
+  for(const c of newCards){
+    const d = document.createElement('div');
+    d.className='ccard'; d.style.maxWidth='210px'; d.style.setProperty('--r','-2deg');
+    d.innerHTML = `<span class="c-emoji">${c.e}</span><h3>${c.t}</h3><p>${c.p}</p>`;
+    strip.appendChild(d);
+  }
+  showScreen('sc-results');
+  const row = $('stars-row');
+  [...row.children].forEach(s => s.classList.remove('lit'));
+  for(let i=0;i<stars;i++){
+    setTimeout(() => { row.children[i].classList.add('lit'); Sound.star(); }, 350 + i*450);
+  }
+  if(stars===3) setTimeout(()=>{ Sound.fanfare(); Confetti.center(80); }, 350 + 3*450);
+}
+
+/* ---------------- CARDS & CERT ---------------- */
+function renderCards(){
+  const deck = $('deck'); deck.innerHTML='';
+  for(const c of CARDS){
+    const owned = S.cards.includes(c.id);
+    const d = document.createElement('div');
+    d.className = 'ccard' + (owned ? '' : ' locked');
+    d.style.setProperty('--r', ((Math.random()*4)-2)+'deg');
+    d.innerHTML = owned
+      ? `<span class="c-no">#${c.id}</span><span class="c-emoji">${c.e}</span><h3>${c.t}</h3><p>${c.p}</p>`
+      : `<span class="c-no">#${c.id}</span><span class="c-emoji">🔒</span><h3>Locked</h3><p>${c.un.m ? 'Finish the ' + (MISSIONS.find(m=>m.id===c.un.m)||{}).name + ' mission to pin this card.' : c.un.th==='threestar' ? 'Earn 3 stars on any mission.' : c.un.th==='streak5' ? 'Get 5 correct in a row.' : 'Finish all five missions.'}</p>`;
+    deck.appendChild(d);
+  }
+  showScreen('sc-cards');
+}
+function renderCert(){
+  $('cert-name').textContent = S.name;
+  const totalStars = Object.values(S.stars).reduce((a,b)=>a+b,0);
+  $('cert-stars').textContent = `⭐ ${totalStars}/15`;
+  $('cert-badges').textContent = `🏅 ${S.badges.length}`;
+  $('cert-cards').textContent = `🃏 ${S.cards.length}/15`;
+  $('cert-date').textContent = new Date().toLocaleDateString(undefined, {year:'numeric', month:'long', day:'numeric'});
+  showScreen('sc-cert');
+}
+function renderBadges(){
+  const g = $('badge-grid'); g.innerHTML='';
+  for(const b of BADGES){
+    const owned = S.badges.includes(b.id);
+    const d = document.createElement('div');
+    d.className = 'badge' + (owned?'':' locked');
+    d.innerHTML = `<div class="b-emoji">${b.e}</div><div class="b-name">${b.name}</div><div class="b-desc">${b.d}</div>`;
+    g.appendChild(d);
+  }
+  $('modal-badges').classList.remove('hidden');
+}
+
+/* ---------------- EVENTS ---------------- */
+$('btn-start').addEventListener('click', () => {
+  const v = $('nameinput').value.trim();
+  if(v) S.name = v;
+  S.started = true;
+  Sound.sip(); saveState(); renderHub(); showScreen('sc-hub');
+});
+$('nameinput').addEventListener('keydown', e => { if(e.key==='Enter') $('btn-start').click(); });
+$('btn-play').addEventListener('click', () => { Sound.click(); startMission(); });
+$('btn-next').addEventListener('click', nextQuestion);
+$('btn-quit').addEventListener('click', () => { Sound.click(); renderHub(); showScreen('sc-hub'); });
+$('btn-home').addEventListener('click', () => { Sound.click(); if(S.started){ renderHub(); showScreen('sc-hub'); } });
+$('btn-replay').addEventListener('click', () => { Sound.click(); startMission(); });
+$('btn-tohub').addEventListener('click', () => { Sound.click(); renderHub(); showScreen('sc-hub'); });
+$('btn-view-cards').addEventListener('click', () => { Sound.click(); renderCards(); });
+$('sticky-cards').addEventListener('click', () => { Sound.flip(); renderCards(); });
+$('btn-cards').addEventListener('click', () => { Sound.click(); if(S.started) renderCards(); });
+$('btn-cards-back').addEventListener('click', () => { Sound.click(); renderHub(); showScreen('sc-hub'); });
+$('btn-print').addEventListener('click', () => { Sound.click(); window.print(); });
+$('btn-cert').addEventListener('click', () => { Sound.fanfare(); Confetti.center(90); renderCert(); });
+$('btn-cert-back').addEventListener('click', () => { Sound.click(); renderHub(); showScreen('sc-hub'); });
+$('btn-cert-print').addEventListener('click', () => window.print());
+$('btn-badges').addEventListener('click', () => { Sound.click(); renderBadges(); });
+$('btn-info').addEventListener('click', () => { Sound.click(); $('modal-info').classList.remove('hidden'); });
+$('btn-sound').addEventListener('click', () => { S.muted = !S.muted; updateHUD(); saveState(); if(!S.muted) Sound.click(); });
+document.querySelectorAll('.modal-close').forEach(b =>
+  b.addEventListener('click', () => { Sound.click(); $(b.dataset.close).classList.add('hidden'); }));
+document.querySelectorAll('.modal').forEach(m =>
+  m.addEventListener('click', e => { if(e.target === m) m.classList.add('hidden'); }));
+
+/* ---------------- INIT ---------------- */
+document.addEventListener('DOMContentLoaded', async () => {
+  $('mocha-splash').innerHTML = mochaSVG('happy', 150);
+  await loadState();
+  updateHUD();
+  if(S.started){
+    $('nameinput').value = S.name === 'Explorer' ? '' : S.name;
+    renderHub(); showScreen('sc-hub');
+  }
+});
+</script>
+<footer id="credit">Made by David Lee</footer>
+</body>
+</html>
