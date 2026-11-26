@@ -1,0 +1,56 @@
+name: "💡 Content / scenario suggestion"
+description: Suggest a new question, classroom scenario, conversation card, or an improvement to existing content.
+title: "[Content]: "
+labels: ["content", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Great content ideas are the heart of this project. Teachers and parents — your real-world examples are especially valuable!"
+  - type: dropdown
+    id: game
+    attributes:
+      label: Which game is this for?
+      options:
+        - "🚀 AI Quest Academy (students)"
+        - "🏛️ The Socratic Staffroom (teachers)"
+        - "☕ The AI Talk (parents)"
+        - "Any / a new idea"
+    validations:
+      required: true
+  - type: dropdown
+    id: subject-band
+    attributes:
+      label: Subject or grade band (if relevant)
+      description: For the teachers game, which subject? For the students game, which grade band?
+      options:
+        - "N/A"
+        - "Grade band K–2"
+        - "Grade band 3–5"
+        - "Grade band 6–8"
+        - "Grade band 9–12"
+        - "English"
+        - "History"
+        - "Math"
+        - "Foreign Languages"
+        - "Sports & PE"
+        - "Music"
+        - "Science"
+        - "Humanities"
+    validations:
+      required: false
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your suggestion
+      description: Describe the scenario or question. If you can, include the prompt, the answer choices, which one is correct, and a one-line "why."
+      placeholder: |
+        Student says: "I had the AI write my lab conclusion."
+        Best response: "Can you explain the result back to me without the screen?"
+        Why: an explanation you can't reconstruct wasn't really learned.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: Context, source, or why this matters for students.
