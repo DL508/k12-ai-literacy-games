@@ -1,0 +1,52 @@
+name: "🐛 Bug report"
+description: Something in a game doesn't work right (a wrong answer marked correct, a button that fails, broken sound, etc.)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for helping improve the games! Please fill in what you can — no technical detail required."
+  - type: dropdown
+    id: game
+    attributes:
+      label: Which game?
+      options:
+        - "🚀 AI Quest Academy (students)"
+        - "🏛️ The Socratic Staffroom (teachers)"
+        - "☕ The AI Talk (parents)"
+        - "The welcome menu / demo page"
+        - "Not sure"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What went wrong, and what did you expect instead?
+      placeholder: "On the Bias Buster round, choosing the green apple was marked wrong, but it seems correct to me…"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      description: How can we reproduce it?
+      placeholder: |
+        1. Open the students game
+        2. Pick grade band 3–5
+        3. Start Bias Buster
+        4. See the issue on question 2
+    validations:
+      required: false
+  - type: input
+    id: device
+    attributes:
+      label: Device & browser
+      placeholder: "iPhone 13, Safari  ·  or  ·  Windows laptop, Chrome"
+    validations:
+      required: false
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot (optional)
+      description: Drag an image here if it helps show the problem.
